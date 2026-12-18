@@ -14,20 +14,33 @@ import type { EarthLook } from '@/engine/cesium/style';
 
 const LOOKS: [EarthLook, string, string][] = [['standard', 'ภาพถ่ายดาวเทียม', 'ภาพถ่ายจริง + เส้นแบ่งประเทศ'], ['schematic', 'แผนผัง', 'โลกสีฟ้าแบบแผนผัง'], ['cinematic', 'ภาพยนตร์', 'เมฆ ไฟเมือง แสงเรือง']];
 
-/** The handful of switches most people need; everything else lives under “ตั้งค่าขั้นสูง”. */
-const CHIPS: [keyof Layers, string, string][] = [
-  ['borders', 'เส้นแบ่งประเทศ', 'เส้นขอบประเทศ (ไทยเน้นเป็นพิเศษ)'],
-  ['orbits', 'วงโคจร', 'เส้นวงโคจรของดาวเทียม'],
-  ['models', 'โมเดลดาวเทียม', 'แสดงโมเดล 3 มิติ'],
-  ['labels', 'ชื่อ', 'ป้ายชื่อดาวเทียมและสถานี'],
-  ['visibilityCones', 'วงครอบคลุมสถานี', 'พื้นที่ที่สถานีมองเห็นดาวเทียมได้'],
-  ['commLinks', 'เส้นสัญญาณ', 'เส้นเชื่อมสถานี–ดาวเทียมเมื่ออยู่ในระยะ'],
-  ['groundTracks', 'เส้นทางบนพื้นโลก', 'ground track'],
-  ['graticule', 'เส้นกริด', 'เส้นละติจูด/ลองจิจูด'],
+/** Layer switches grouped by purpose. */
+const GROUPS: [string, [keyof Layers, string, string][]][] = [
+  ['ดาวเทียม', [['models', 'โมเดล 3 มิติ', 'แสดงโมเดล 3 มิติของดาวเทียม'], ['labels', 'ป้ายชื่อ', 'ป้ายชื่อดาวเทียมและสถานี'], ['orbits', 'เส้นวงโคจร', 'เส้นวงโคจรของดาวเทียม'], ['groundTracks', 'เส้นทางบนพื้นโลก', 'ground track']]],
+  ['การสื่อสาร', [['visibilityCones', 'วงครอบคลุมสถานี', 'พื้นที่ที่สถานีมองเห็นดาวเทียมได้'], ['commLinks', 'เส้นสัญญาณ', 'เส้นเชื่อมสถานี–ดาวเทียมเมื่ออยู่ในระยะ']]],
+  ['แผนที่', [['borders', 'เส้นแบ่งประเทศ', 'เส้นขอบประเทศ (ไทยเน้นเป็นพิเศษ)'], ['graticule', 'เส้นกริด', 'เส้นละติจูด/ลองจิจูด']]],
 ];
 
-const Title = ({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) => (
-  <div className="flex items-center px-3 pt-4 pb-1.5 text-[11px] font-semibold text-slate-300">{children}<span className="flex-1" />{action}</div>
+/** Collapsible section with a persistent open/closed state. */
+function Section({ id, title, action, children, defaultOpen = true }: { id: string; title: string; action?: React.ReactNode; children: React.ReactNode; defaultOpen?: boolean }) {
+  const key = `space-lab.left.${id}`;
+  const [open, setOpen] = useState(() => { try { const v = localStorage.getItem(key); return v === null ? defaultOpen : v === '1'; } catch { return defaultOpen; } });
+  const toggle = () => { setOpen(!open); try { localStorage.setItem(key, open ? '0' : '1'); } catch { /* ignore */ } };
+  return (
+    <section className="mx-2 mt-2 rounded-lg border border-edge bg-black/20">
+      <div className="flex items-center px-2.5 py-1.5">
+        <button className="flex-1 text-left text-[11px] font-semibold tracking-wide text-slate-300 flex items-center gap-1.5" onClick={toggle}><span className="text-slate-500 w-3">{open ? '▾' : '▸'}</span>{title}</button>
+        {action}
+      </div>
+      {open && <div className="px-2 pb-2">{children}</div>}
+    </section>
+  );
+}
+const Switch = ({ on, label, hint, onClick }: { on: boolean; label: string; hint: string; onClick: () => void }) => (
+  <button title={hint} onClick={onClick} className="w-full flex items-center gap-2 px-1.5 py-1 rounded hover:bg-slate-800/60 text-left">
+    <span className={`relative w-7 h-4 rounded-full shrink-0 transition-colors ${on ? 'bg-accent/80' : 'bg-slate-700'}`}><span className={`absolute top-0.5 w-3 h-3 rounded-full bg-white transition-all ${on ? 'left-3.5' : 'left-0.5'}`} /></span>
+    <span className={on ? 'text-slate-100' : 'text-slate-500'}>{label}</span>
+  </button>
 );
 
 export function SimpleLeftPanel() {
@@ -78,70 +91,81 @@ function Simple({ onAdvanced }: { onAdvanced: () => void }) {
   const info = st ? (() => { const g = ecefToGeodetic(eciToEcef(st.r, clockTime)); const d = derivedElements(rvToElements(st.r, st.v)); return { alt: g.alt / 1000, speed: norm(st.v) / 1000, period: d.period / 60 }; })() : null;
   const age = sel?.source.kind === 'tle' ? tleStaleness(sel.epoch, clockTime) : null;
 
+  const { setModelView, setCameraMode, setBottomTab } = useStore();
   return (
     <div className="h-full bg-panel overflow-y-auto pb-6 text-[12px]">
-      <div className="px-3 pt-3 text-[10px] text-slate-500 truncate" title={scenarioName}>{scenarioName}</div>
-
-      <Title action={<button className="btn !py-0" title="เพิ่มดาวเทียม" onClick={() => setDialog('import')}>+ เพิ่ม</button>}>ดาวเทียม</Title>
-      {sats.map((s) => {
-        const active = s.id === selectedId;
-        return (
-          <div key={s.id} className="group">
-            <div onClick={() => { select(s.id); setTleOpen({ ...tleOpen, [s.id]: active ? !tleOpen[s.id] : true }); }} title="คลิกเพื่อวางข้อมูล TLE" className={`mx-2 rounded px-2 py-2 cursor-pointer flex items-center gap-2 ${active ? 'bg-slate-800 ring-1 ring-accent/60' : 'hover:bg-slate-800/50'}`}>
-              <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: s.color }} />
-              <span className="flex-1 truncate text-slate-100">{s.name}</span>
-              <span className={`text-[10px] px-1.5 rounded ${s.origin === 'SIMULATED' ? 'text-amber-300 bg-amber-900/30' : 'text-emerald-300 bg-emerald-900/30'}`}>{s.origin === 'SIMULATED' ? 'จำลอง' : 'ข้อมูลจริง'}</span>
-              {baseSatellites.some((b) => b.id === s.id) && <button className="text-slate-600 hover:text-red-400 opacity-0 group-hover:opacity-100" title="ลบ" onClick={(e) => { e.stopPropagation(); removeSatellite(s.id); }}>✕</button>}
-            </div>
-            {active && info && (
-              <div className="mx-2 mb-1 px-3 py-1.5 grid grid-cols-3 gap-1 text-center text-slate-400">
-                <div><div className="num text-slate-100">{info.alt.toFixed(0)}</div>กม. สูง</div>
-                <div><div className="num text-slate-100">{info.speed.toFixed(2)}</div>กม./วิ</div>
-                <div><div className="num text-slate-100">{info.period.toFixed(0)}</div>นาที/รอบ</div>
-              </div>
-            )}
-            {active && tleOpen[s.id] && baseSatellites.some((b) => b.id === s.id) && <TleBox key={s.id + (s.source.kind === 'tle' ? s.source.line1 : '')} sat={s} />}
-            {active && age && age.level !== 'fresh' && <div className="mx-3 mb-1 text-[11px] text-amber-300">⚠ ข้อมูลวงโคจรเก่า {Math.abs(age.days).toFixed(1)} วัน</div>}
-          </div>
-        );
-      })}
-
-      <Title action={<button className="btn !py-0" title="เพิ่มสถานี" onClick={() => setDialog('station')}>+ เพิ่ม</button>}>สถานีภาคพื้นดิน</Title>
-      {stations.map((g) => {
-        const active = g.id === selectedStationId;
-        return (
-          <div key={g.id} className="group">
-            <div onClick={() => selectStation(g.id)} className={`mx-2 rounded px-2 py-2 cursor-pointer flex items-center gap-2 ${active ? 'bg-slate-800 ring-1 ring-accent/60' : 'hover:bg-slate-800/50'}`}>
-              <span className="w-2.5 h-2.5 rotate-45 shrink-0" style={{ background: g.color }} />
-              <span className="flex-1 truncate text-slate-100">{g.name}</span>
-              <button className="text-slate-600 hover:text-red-400 opacity-0 group-hover:opacity-100" title="ลบ" onClick={(e) => { e.stopPropagation(); removeStation(g.id); }}>✕</button>
-            </div>
-            {active && (
-              <div className="mx-2 mb-1 px-3 py-1.5 text-slate-400 space-y-1">
-                <div className="num">{(g.lat * 180 / Math.PI).toFixed(4)}° N · {(g.lon * 180 / Math.PI).toFixed(4)}° E</div>
-                <label className="flex items-center gap-2">มุมเงยต่ำสุด
-                  <input type="range" min={0} max={60} step={1} className="flex-1" value={Math.round(g.minElevation * 180 / Math.PI)} onChange={(e) => updateStation(g.id, { minElevation: Number(e.target.value) * Math.PI / 180 })} />
-                  <span className="num w-8 text-right text-slate-100">{Math.round(g.minElevation * 180 / Math.PI)}°</span></label>
-              </div>
-            )}
-          </div>
-        );
-      })}
-
-      <Title>มุมมองโลก</Title>
-      <div className="px-3 grid grid-cols-3 gap-1">
-        {LOOKS.map(([k, label, hint]) => <button key={k} title={hint} className={`btn !py-1.5 ${look === k ? 'btn-on' : ''}`} onClick={() => setLook(k)}>{label}</button>)}
+      <div className="px-3 pt-3 pb-1 text-[10px] text-slate-500 truncate" title={scenarioName}>{scenarioName}</div>
+      <div className="mx-2 grid grid-cols-3 gap-1">
+        <button className="btn !py-1.5" title="กลับหน้าแรก (H)" onClick={() => useStore.getState().goHome()}>⌂ หน้าแรก</button>
+        <button className="btn !py-1.5" disabled={!selectedId} title="ดูโมเดลดาวเทียมเต็มจอ" onClick={() => { setModelView(true); setCameraMode('closeup'); }}>🛰 โมเดล</button>
+        <button className="btn !py-1.5" title="จำลองการส่งคำสั่ง" onClick={() => setBottomTab('uplink')}>📡 คำสั่ง</button>
       </div>
 
-      <Title>แสดงผล</Title>
-      <div className="px-3 flex flex-wrap gap-1.5">
-        {CHIPS.map(([k, label, hint]) => <button key={k} title={hint} onClick={() => toggleLayer(k)}
-          className={`px-2 py-1 rounded-full border text-[11px] ${layers[k] ? 'border-accent text-accent bg-accent/10' : 'border-edge text-slate-500 hover:text-slate-300'}`}>{label}</button>)}
-      </div>
+      <Section id="sats" title="ดาวเทียม" action={<button className="btn !py-0" title="เพิ่มดาวเทียม" onClick={() => setDialog('import')}>+ เพิ่ม</button>}>
+        {sats.map((s) => {
+          const active = s.id === selectedId;
+          return (
+            <div key={s.id} className="group">
+              <div onClick={() => { select(s.id); setTleOpen({ ...tleOpen, [s.id]: active ? !tleOpen[s.id] : true }); }} title="คลิกเพื่อวางข้อมูล TLE" className={`rounded px-2 py-1.5 cursor-pointer flex items-center gap-2 ${active ? 'bg-slate-800 ring-1 ring-accent/60' : 'hover:bg-slate-800/50'}`}>
+                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: s.color }} />
+                <span className="flex-1 truncate text-slate-100">{s.name}</span>
+                <span className={`text-[10px] px-1.5 rounded ${s.origin === 'SIMULATED' ? 'text-amber-300 bg-amber-900/30' : 'text-emerald-300 bg-emerald-900/30'}`}>{s.origin === 'SIMULATED' ? 'จำลอง' : 'ข้อมูลจริง'}</span>
+                {baseSatellites.some((b) => b.id === s.id) && <button className="text-slate-600 hover:text-red-400 opacity-0 group-hover:opacity-100" title="ลบ" onClick={(e) => { e.stopPropagation(); removeSatellite(s.id); }}>✕</button>}
+              </div>
+              {active && info && (
+                <div className="mt-1 grid grid-cols-3 gap-1 text-center text-[10px] text-slate-500">
+                  {[[info.alt.toFixed(0), 'กม. สูง'], [info.speed.toFixed(2), 'กม./วิ'], [info.period.toFixed(0), 'นาที/รอบ']].map(([v, l]) => <div key={l} className="rounded bg-black/30 py-1"><div className="num text-[13px] text-slate-100">{v}</div>{l}</div>)}
+                </div>
+              )}
+              {active && tleOpen[s.id] && baseSatellites.some((b) => b.id === s.id) && <div className="mt-1 -mx-2"><TleBox key={s.id + (s.source.kind === 'tle' ? s.source.line1 : '')} sat={s} /></div>}
+              {active && !tleOpen[s.id] && baseSatellites.some((b) => b.id === s.id) && <div className="text-[10px] text-slate-600 pt-1 px-1">คลิกชื่อดาวเทียมอีกครั้งเพื่อวาง TLE</div>}
+              {active && age && age.level !== 'fresh' && <div className="mt-1 text-[11px] text-amber-300">⚠ ข้อมูลวงโคจรเก่า {Math.abs(age.days).toFixed(1)} วัน</div>}
+            </div>
+          );
+        })}
+      </Section>
 
-      <div className="px-3 pt-5">
+      <Section id="stations" title="สถานีภาคพื้นดิน" action={<button className="btn !py-0" title="เพิ่มสถานี" onClick={() => setDialog('station')}>+ เพิ่ม</button>}>
+        {stations.map((g) => {
+          const active = g.id === selectedStationId;
+          return (
+            <div key={g.id} className="group">
+              <div onClick={() => selectStation(g.id)} className={`rounded px-2 py-1.5 cursor-pointer flex items-center gap-2 ${active ? 'bg-slate-800 ring-1 ring-accent/60' : 'hover:bg-slate-800/50'}`}>
+                <span className="w-2.5 h-2.5 rotate-45 shrink-0" style={{ background: g.color }} />
+                <span className="flex-1 truncate text-slate-100">{g.name}</span>
+                <button className="text-slate-600 hover:text-red-400 opacity-0 group-hover:opacity-100" title="ลบ" onClick={(e) => { e.stopPropagation(); removeStation(g.id); }}>✕</button>
+              </div>
+              {active && (
+                <div className="px-2 py-1.5 text-slate-400 space-y-1">
+                  <div className="num text-[11px]">{(g.lat * 180 / Math.PI).toFixed(4)}° N · {(g.lon * 180 / Math.PI).toFixed(4)}° E</div>
+                  <label className="flex items-center gap-2 text-[11px]">มุมเงยต่ำสุด
+                    <input type="range" min={0} max={60} step={1} className="flex-1" value={Math.round(g.minElevation * 180 / Math.PI)} onChange={(e) => updateStation(g.id, { minElevation: Number(e.target.value) * Math.PI / 180 })} />
+                    <span className="num w-8 text-right text-slate-100">{Math.round(g.minElevation * 180 / Math.PI)}°</span></label>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </Section>
+
+      <Section id="look" title="มุมมองโลก">
+        <div className="grid grid-cols-3 gap-1">
+          {LOOKS.map(([k, label, hint]) => <button key={k} title={hint} className={`btn !py-1.5 !px-1 text-[11px] ${look === k ? 'btn-on' : ''}`} onClick={() => setLook(k)}>{label}</button>)}
+        </div>
+      </Section>
+
+      <Section id="layers" title="แสดงผล">
+        {GROUPS.map(([g, items]) => (
+          <div key={g} className="mb-1">
+            <div className="px-1.5 pt-1 text-[10px] uppercase tracking-wide text-slate-600">{g}</div>
+            {items.map(([k, label, hint]) => <Switch key={k} on={layers[k]} label={label} hint={hint} onClick={() => toggleLayer(k)} />)}
+          </div>
+        ))}
+      </Section>
+
+      <div className="px-2 pt-3">
         <button className="btn w-full" onClick={onAdvanced}>⚙ ตั้งค่าขั้นสูง (Advanced)</button>
-        <div className="pt-2 text-[10px] text-slate-600 leading-snug">เปิดแผงขวา “Info ◂” เพื่อดูข้อมูลละเอียดและเครื่องมือวิเคราะห์ · กด H เพื่อกลับหน้าแรก</div>
+        <div className="pt-2 px-1 text-[10px] text-slate-600 leading-snug">เปิดแผงขวา “Info ◂” เพื่อดูข้อมูลละเอียดและเครื่องมือวิเคราะห์ · กด H เพื่อกลับหน้าแรก</div>
       </div>
     </div>
   );
