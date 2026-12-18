@@ -172,7 +172,7 @@ export class CesiumScene {
     scene.fog.enabled = false;
     // smoothness: cap the render resolution on hi-DPI screens, gentle camera inertia, FXAA instead of heavy post-processing
     v.useBrowserRecommendedResolution = false;
-    v.resolutionScale = Math.min(window.devicePixelRatio || 1, 1.25);
+    v.resolutionScale = this.resBase = Math.min(window.devicePixelRatio || 1, 1.0);
     const cc = scene.screenSpaceCameraController;
     cc.inertiaSpin = 0.94; cc.inertiaTranslate = 0.94; cc.inertiaZoom = 0.88; cc.minimumZoomDistance = 2;
     scene.globe.depthTestAgainstTerrain = false;
@@ -245,7 +245,9 @@ export class CesiumScene {
       const w = this.container.clientWidth, h = this.container.clientHeight;
       if (w < 2 || h < 2) { this.hooks.onFrame(this.clock.time); this.raf = requestAnimationFrame(loop); return; } // hidden: keep the UI clock ticking
       if (w !== this.lastW || h !== this.lastH || this.viewer.scene.canvas.width < 2) { this.lastW = w; this.lastH = h; this.viewer.resize(); }
+      const f0 = performance.now();
       try { this.frame(); } catch (err) { console.error('frame error', err); }
+      this.adapt(performance.now() - f0, f0);
       this.raf = requestAnimationFrame(loop);
     };
     this.raf = requestAnimationFrame(loop);
@@ -680,6 +682,23 @@ export class CesiumScene {
   }
 
   /* ---------------- per frame ---------------- */
+
+  private resBase = 1; private adaptMs = 16; private adaptT = 0; private adaptLvl = 0;
+  /** Adaptive quality: if frames take too long, lower render resolution / terrain detail step by step; restore when there is headroom. */
+  private adapt(ms: number, now: number): void {
+    if (this.shotResolve) return;
+    this.adaptMs = this.adaptMs * 0.92 + ms * 0.08;
+    if (now - this.adaptT < 1500) return;
+    this.adaptT = now;
+    let lvl = this.adaptLvl;
+    if (this.adaptMs > 24 && lvl < 3) lvl++; else if (this.adaptMs < 9 && lvl > 0) lvl--;
+    if (lvl === this.adaptLvl) return;
+    this.adaptLvl = lvl;
+    const v = this.viewer;
+    v.resolutionScale = Math.max(0.5, this.resBase * [1, 0.8, 0.65, 0.5][lvl]);
+    v.scene.globe.maximumScreenSpaceError = (this.look === 'cinematic' ? 1.5 : 2.5) + lvl * 1.2;
+    v.scene.postProcessStages.fxaa.enabled = lvl < 2;
+  }
 
   private frame(): void {
     const t = this.clock.time;

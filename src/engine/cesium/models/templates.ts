@@ -60,12 +60,16 @@ const hex = (h: string, a = 1): Material => {
 };
 export const hasSubsystemView = (k: ModelKind): boolean => k === 'napa2';
 
-const PCB: Material = { color: [0.06, 0.26, 0.14, 1], metallic: 0.2, roughness: 0.6 };
-const ALU: Material = { color: [0.74, 0.76, 0.8, 1], metallic: 0.85, roughness: 0.35 };
-const BLACK: Material = { color: [0.05, 0.05, 0.06, 1], metallic: 0.4, roughness: 0.55 };
-const STEEL: Material = { color: [0.55, 0.57, 0.6, 1], metallic: 0.9, roughness: 0.3 };
-const PATCH: Material = { color: [0.8, 0.72, 0.5, 1], metallic: 0.2, roughness: 0.6 };
-const TAPE: Material = { color: [0.82, 0.84, 0.88, 1], metallic: 0.9, roughness: 0.25 };
+/** Real NAPA-2N colours (from the training model). Metalness is kept low: without an environment map Cesium renders strongly metallic PBR materials nearly black. */
+const rgb = (h: number, metallic = 0.1, roughness = 0.55, e = 0): Material => ({ color: [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255, 1], metallic, roughness, ...(e ? { emissive: [(((h >> 16) & 255) / 255) * e, (((h >> 8) & 255) / 255) * e, ((h & 255) / 255) * e] as [number, number, number] } : {}) });
+const PCB = rgb(0x1f6b3a, 0.1, 0.6, 0.15);
+const ALU = rgb(0xc3c7cb, 0.3, 0.45, 0.2);
+const BLACK = rgb(0x24272a, 0.15, 0.6, 0.12);
+const STEEL = rgb(0xdfe2e5, 0.35, 0.35, 0.2);
+const PATCH = rgb(0xc7a86c, 0.1, 0.7, 0.25);
+const TAPE = rgb(0xdfe2e5, 0.3, 0.4, 0.3);
+const CELL = rgb(0x1c3f9e, 0.25, 0.3, 0.25);
+const GOLD = rgb(0xd9a93a, 0.35, 0.4, 0.25);
 
 /**
  * NAPA-2 6U CubeSat built from the dimensions/positions of the NAPA-2N 3D training model (mm, body frame: +X flight direction,
@@ -89,9 +93,9 @@ export function buildNapa2(b: ModelBuilder, style: 'realistic' | 'subsystems'): 
       box('pcb', PCB, pc, pcbSize);
       for (const a of cols) for (const c of rows) {
         if (skip(a, c)) continue;
-        if (face === 'x') box('cell', M.cell, [off + side * 0.6, a, c], [1.4, cw, rh]);
-        else if (face === 'y') box('cell', M.cell, [a, off + side * 0.6, c], [cw, 1.4, rh]);
-        else box('cell', M.cell, [a, c, off + side * 0.6], [cw, rh, 1.4]);
+        if (face === 'x') box('cell', CELL, [off + side * 0.6, a, c], [1.4, cw, rh]);
+        else if (face === 'y') box('cell', CELL, [a, off + side * 0.6, c], [cw, 1.4, rh]);
+        else box('cell', CELL, [a, c, off + side * 0.6], [cw, rh, 1.4]);
       }
     };
     const z8 = [-145, -104, -63, -21, 21, 63, 104, 145], x4 = [-79, -26, 26, 79];
@@ -101,8 +105,8 @@ export function buildNapa2(b: ModelBuilder, style: 'realistic' | 'subsystems'): 
     SP('z', -1, [-79, -26, 26, 79], [-21, 21], 50, 38, (x, y) => Math.hypot(x - 25, y + 9.4) < 32 || Math.hypot(x - 44, y - 14.4) < 22);   // −Z (zenith): GNSS + Sun sensor
     // +Y: stowed deployable 6U array (14 cells) + hold-down & release
     box('pcb', PCB, [0, 54, 0], [214, 3.4, 332]);
-    for (const x of [-52, 52]) for (let i = 0; i < 7; i++) box('cell', M.cell, [x, 56, -135 + i * 45], [92, 1.4, 40]);
-    for (const z of [-150, 0, 150]) box('steel', STEEL, [0, 58, z], [18, 4, 10]);
+    for (const x of [-52, 52]) for (let i = 0; i < 7; i++) box('cell', CELL, [x, 56, -135 + i * 45], [92, 1.4, 40]);
+    for (const z of [-150, 0, 150]) box('gold', GOLD, [0, 58, z], [18, 4, 10]);
     // nadir (+Z): panel, MultiScape100, S-band cylinder, LED board
     box('alu', ALU, [0, 0, HZ - 2], [226, 100, 4.2]);
     cyl('black', BLACK, [58, 0, HZ + 0.5], 2, 14, 50.5);                                      // imager barrel (protrudes a few mm)
@@ -110,7 +114,7 @@ export function buildNapa2(b: ModelBuilder, style: 'realistic' | 'subsystems'): 
     cyl('lens', M.lens, [58, 0, HZ + 8.2], 2, 0.6, 46);                                        // aperture glass
     cyl('black', BLACK, [-58.7, 0, HZ + 18], 2, 38, 40);                                        // S-band cylinder
     cyl('patch', PATCH, [-58.7, 0, HZ + 37.5], 2, 2.4, 33);                                     // patch antenna
-    box('led', M.silver, [6, -28, HZ + 2], [16, 34, 3]);                                        // LED board
+    box('led', ALU, [6, -28, HZ + 2], [16, 34, 3]);                                        // LED board
     for (let i = 0; i < 10; i++) box('ledon', M.red, [6 + (i % 2 ? 4 : -4), -28 + (i >> 1) * 6 - 12, HZ + 4], [2.4, 2.4, 1.6]);
     // zenith (−Z): GNSS antenna and Sun sensor
     box('alu', ALU, [25, -9.4, -HZ - 3], [24.5, 24.5, 4]);

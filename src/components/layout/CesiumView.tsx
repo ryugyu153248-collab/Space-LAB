@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow';
 import { useEffect, useRef } from 'react';
 import { CesiumScene } from '@/engine/cesium/CesiumScene';
 import { sceneRegistry } from '@/engine/cesium/registry';
@@ -8,7 +9,7 @@ import { useStore } from '@/stores/store';
 export function CesiumView() {
   const ref = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<CesiumScene | null>(null);
-  const { satellites, stations, layers, selectedId, secondId, selectedStationId, cameraMode, events, target, conjunctionPair, heatmap, pickMode, hidden, style, look, modelStyle } = useStore();
+  const { satellites, stations, layers, selectedId, secondId, selectedStationId, cameraMode, events, target, conjunctionPair, heatmap, pickMode, hidden, style, look, modelStyle } = useStore(useShallow((s) => ({ satellites: s.satellites, stations: s.stations, layers: s.layers, selectedId: s.selectedId, secondId: s.secondId, selectedStationId: s.selectedStationId, cameraMode: s.cameraMode, events: s.events, target: s.target, conjunctionPair: s.conjunctionPair, heatmap: s.heatmap, pickMode: s.pickMode, hidden: s.hidden, style: s.style, look: s.look, modelStyle: s.modelStyle })));
 
   useEffect(() => {
     let last = 0;
