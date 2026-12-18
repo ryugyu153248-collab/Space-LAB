@@ -16,7 +16,7 @@ import type { ModelStyle } from '@/engine/cesium/models/templates';
 
 export type Layers = Record<'satellites' | 'labels' | 'orbits' | 'groundTracks' | 'nadirLine' | 'atmosphere' | 'lighting' | 'stations' | 'visibilityCones' | 'commLinks' | 'debris' | 'saa' | 'coverage' | 'eventEffects' | 'bodyAxes' | 'footprints' | 'conjunction' | 'models' | 'hiresImagery' | 'cityLights' | 'terrain' | 'clouds' | 'sun' | 'moon' | 'stars' | 'eclipseShadow' | 'velocityVector' | 'graticule' | 'borders', boolean>;
 export type { CameraMode };
-export type BottomTab = 'timeline' | 'orbit' | 'access' | 'uplink';
+export type BottomTab = 'timeline' | 'orbit' | 'access';
 export type MapMode = '3d' | 'split' | '2d';
 export type RightTab = 'info' | 'telemetry' | 'maneuver' | 'conjunction' | 'events' | 'coverage' | 'report';
 export type AnyTab = BottomTab | RightTab;

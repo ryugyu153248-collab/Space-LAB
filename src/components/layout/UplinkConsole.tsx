@@ -19,7 +19,7 @@ const QUICK: [string, string, Record<string, string>][] = [
 
 /** Pop-up command console in the full-screen model view: pick a NAPA-2 telecommand, send it, watch the on-board state change. */
 export function UplinkConsole() {
-  const { catalog, plan, result } = useUplink();
+  const { catalog, result } = useUplink();
   const t = useStore((s) => s.clock.time);
   const [open, setOpen] = useState(false);
   const [cmdId, setCmdId] = useState('simera_take_image');
@@ -75,7 +75,7 @@ export function UplinkConsole() {
           <div className="text-[10px] uppercase tracking-wide text-slate-500 flex items-center">ประวัติคำสั่ง<button className="ml-auto text-slate-500 hover:text-red-400 normal-case" onClick={() => { useUplink.getState().setPlan([]); setMsg(null); }}>ล้าง</button></div>
           {log.map((r) => <div key={r.entry.id} className="flex gap-2 border-t border-edge/40 py-0.5"><span className="num text-slate-500">{hms(r.sentAt ?? r.entry.at)}</span><span className="flex-1 truncate text-slate-300" title={r.log}>{r.name}</span><Chip level={tone[r.status]}>{r.status}</Chip></div>)}
         </div>}
-        <div className="text-[10px] text-slate-600">คำสั่งส่งได้เฉพาะตอนดาวเทียมผ่านสถานี {plan.length ? `· ในแผน ${plan.length} คำสั่ง (แสดงในแท็บ Command uplink)` : ''}</div>
+        <div className="text-[10px] text-slate-600">คำสั่งส่งได้เฉพาะตอนดาวเทียมผ่านสถานี</div>
       </div>
     </div>
   );

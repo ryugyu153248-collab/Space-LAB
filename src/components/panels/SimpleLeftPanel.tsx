@@ -91,14 +91,14 @@ function Simple({ onAdvanced }: { onAdvanced: () => void }) {
   const info = st ? (() => { const g = ecefToGeodetic(eciToEcef(st.r, clockTime)); const d = derivedElements(rvToElements(st.r, st.v)); return { alt: g.alt / 1000, speed: norm(st.v) / 1000, period: d.period / 60 }; })() : null;
   const age = sel?.source.kind === 'tle' ? tleStaleness(sel.epoch, clockTime) : null;
 
-  const { setModelView, setCameraMode, setBottomTab } = useStore();
+  const { setModelView, setCameraMode } = useStore();
   return (
     <div className="h-full bg-panel overflow-y-auto pb-6 text-[12px]">
       <div className="px-3 pt-3 pb-1 text-[10px] text-slate-500 truncate" title={scenarioName}>{scenarioName}</div>
-      <div className="mx-2 grid grid-cols-3 gap-1">
+      <div className="mx-2 grid grid-cols-2 gap-1">
         <button className="btn !py-1.5" title="กลับหน้าแรก (H)" onClick={() => useStore.getState().goHome()}>⌂ หน้าแรก</button>
         <button className="btn !py-1.5" disabled={!selectedId} title="ดูโมเดลดาวเทียมเต็มจอ" onClick={() => { setModelView(true); setCameraMode('closeup'); }}>🛰 โมเดล</button>
-        <button className="btn !py-1.5" title="จำลองการส่งคำสั่ง" onClick={() => setBottomTab('uplink')}>📡 คำสั่ง</button>
+        
       </div>
 
       <Section id="sats" title="ดาวเทียม" action={<button className="btn !py-0" title="เพิ่มดาวเทียม" onClick={() => setDialog('import')}>+ เพิ่ม</button>}>
