@@ -45,7 +45,9 @@ export function CesiumView() {
   useEffect(() => { sceneRef.current?.setCameraMode(cameraMode, { stationId: selectedStationId, secondId }); }, [cameraMode, selKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { sceneRef.current?.setHidden(Object.keys(hidden).filter((k) => hidden[k])); }, [hidden, satellites, stations]);
   useEffect(() => { sceneRef.current?.setTarget(target); }, [target]);
-  useEffect(() => { sceneRef.current?.setModelStyle(modelStyle); }, [modelStyle, satellites]);
+  useEffect(() => { sceneRef.current?.setModelStyle(modelStyle); sceneRef.current?.setModelParts(useStore.getState().modelParts); }, [modelStyle, satellites]);
+  const modelParts = useStore((s) => s.modelParts);
+  useEffect(() => { sceneRef.current?.setModelParts(modelParts); }, [modelParts]);
   useEffect(() => { sceneRef.current?.setLook(look); sceneRef.current?.setStyle(style); }, [look, style, satellites, heatmap]);
   useEffect(() => { sceneRef.current?.setConjunction(conjunctionPair); }, [conjunctionPair]);
   useEffect(() => { sceneRef.current?.setHeatmap(heatmap?.canvas ?? null, heatmap?.rect); sceneRef.current?.setLayers(useStore.getState().layers); }, [heatmap]);

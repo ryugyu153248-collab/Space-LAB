@@ -246,23 +246,24 @@ export function modelKindFor(sat: Satellite): ModelKind {
 }
 
 const cache = new Map<string, { url: string; radius: number }>();
-export type ModelStyle = 'realistic' | 'subsystems';
+export type ModelStyle = 'realistic' | 'subsystems' | 'inside';
 
 /** Blob URL (cached) of the GLB for a kind plus its bounding radius in metres. */
 export function modelUrl(kind: ModelKind, style: ModelStyle = 'realistic'): { url: string; radius: number } {
   const st: ModelStyle = hasSubsystemView(kind) ? style : 'realistic';
+  if (kind === 'napa2' && st === 'inside') return { url: `${import.meta.env.BASE_URL}models/napa2n-inside.glb`, radius: 4 };
   // NAPA-2: exterior geometry exported from the NAPA-2N training model itself (public/models/napa2n.glb, 1 unit = 100 mm)
   if (kind === 'napa2' && st === 'realistic') return { url: `${import.meta.env.BASE_URL}models/napa2n.glb`, radius: 4 };
   const key = `${kind}|${st}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const b = new ModelBuilder();
-  if (kind === 'napa2') buildNapa2(b, st); else BUILD[kind](b);
+  if (kind === 'napa2') buildNapa2(b, st === 'subsystems' ? 'subsystems' : 'realistic'); else BUILD[kind](b);
   const glb = b.build();
   const out = { url: URL.createObjectURL(new Blob([glb], { type: 'model/gltf-binary' })), radius: b.radius };
   cache.set(key, out);
   return out;
 }
 
-export function buildModelGlb(kind: ModelKind, style: ModelStyle = 'realistic'): ArrayBuffer { const b = new ModelBuilder(); if (kind === 'napa2') buildNapa2(b, style); else BUILD[kind](b); return b.build(); }
+export function buildModelGlb(kind: ModelKind, style: ModelStyle = 'realistic'): ArrayBuffer { const b = new ModelBuilder(); if (kind === 'napa2') buildNapa2(b, style === 'subsystems' ? 'subsystems' : 'realistic'); else BUILD[kind](b); return b.build(); }
 export const MODEL_KINDS = Object.keys(BUILD) as ModelKind[];

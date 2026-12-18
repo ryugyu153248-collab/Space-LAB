@@ -2,8 +2,9 @@ import {
   Cartesian2, Cartesian3, CallbackProperty, Color, ColorMaterialProperty, ConstantPositionProperty, Entity, HeightReference,
   ImageryLayer, Ion, Matrix4, type TerrainProvider, ModelGraphics, ConstantProperty, JulianDate, LabelStyle, PolygonHierarchy, PolylineDashMaterialProperty, Rectangle, ScreenSpaceEventHandler,
   ScreenSpaceEventType, SingleTileImageryProvider, TileMapServiceImageryProvider, VerticalOrigin, Viewer, buildModuleUrl,
-  createWorldImageryAsync, createWorldTerrainAsync, PolylineCollection, Material, EllipsoidTerrainProvider, ArcGisMapServerImageryProvider, Math as CesiumMath, defined, Ellipsoid, Quaternion, UrlTemplateImageryProvider, WebMercatorTilingScheme, PolylineGlowMaterialProperty,
+  createWorldImageryAsync, createWorldTerrainAsync, PolylineCollection, Material, EllipsoidTerrainProvider, ArcGisMapServerImageryProvider, Math as CesiumMath, defined, Ellipsoid, Quaternion, UrlTemplateImageryProvider, NodeTransformationProperty, PropertyBag, WebMercatorTilingScheme, PolylineGlowMaterialProperty,
 } from 'cesium';
+import nodeNames from '../data/napa2nNodes.json';
 import type { GroundStation, Maneuver, Satellite, Vec3 } from '@/types';
 import type { SimulationClock } from '../simulation/SimulationClock';
 import type { Layers } from '@/stores/store';
@@ -391,7 +392,19 @@ export class CesiumScene {
 
   /** Realistic vs colour-coded subsystem (cut-away) view for models that provide it. */
   setModelStyle(style: ModelStyle): void {
+    this.modelStyleNow = style;
     for (const s of this.sats.values()) if (s.entity.model && s.kind) s.entity.model.uri = new ConstantProperty(modelUrl(s.kind, style).url) as never;
+    this.applyParts();
+  }
+  private modelStyleNow: ModelStyle = 'realistic'; private parts: string[] | null = null;
+  /** Show only the given NAPA-2 parts (tags from the training model); null = everything. Hidden nodes are scaled to ~0 via node transformations. */
+  setModelParts(parts: string[] | null): void { this.parts = parts; this.applyParts(); }
+  private applyParts(): void {
+    const names = this.modelStyleNow === 'inside' ? nodeNames.in : nodeNames.out;
+    const bag = new PropertyBag();
+    if (this.parts) for (const n of names) if (!this.parts.includes(n.split('~')[0])) bag.addProperty(n, new NodeTransformationProperty({ scale: new ConstantProperty(new Cartesian3(1e-6, 1e-6, 1e-6)) }));
+    for (const s of this.sats.values()) if (s.entity.model && s.kind === 'napa2' && this.modelStyleNow !== 'subsystems') s.entity.model.nodeTransformations = bag as never;
+    else if (s.entity.model) s.entity.model.nodeTransformations = undefined as never;
   }
 
   /** 'schematic' base texture: built on first use (≈100 ms of pixel work) so the default look starts without that hitch. */

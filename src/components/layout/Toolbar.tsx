@@ -56,7 +56,7 @@ export function Toolbar() {
       <button className="btn btn-on" title="Return to the start view over Thailand (H)" onClick={() => s.goHome()}>⌂ Home</button>
       <select className="btn" value={cameraMode} onChange={(e) => setCameraMode(e.target.value as CameraMode)} title="Camera mode">{CAMS.map(([k, l]) => <option key={k} value={k} disabled={(k === 'follow' || k === 'closeup' || k === 'leo') && !selectedId}>{l}</option>)}</select>
       <button className="btn" title="Show / hide all side panels (simple ⇄ engineering layout)" onClick={() => { const any = panels.left || panels.right || panels.bottom; useStore.setState({ panels: { left: !any, right: !any, bottom: !any } }); }}>☰ Panels</button>
-      <button className="btn btn-on" disabled={!selectedId} title="Full-screen view of the selected spacecraft model" onClick={() => setModelView(true)}>🛰 Model view</button>
+      <button className="btn btn-on" disabled={!selectedId} title="Full-screen view of the selected spacecraft model" onClick={() => { setModelView(true); if (!['follow', 'closeup'].includes(cameraMode)) setCameraMode('closeup'); }}>🛰 Model view</button>
       <div className="flex-1" />
       <span className="text-slate-500 text-[10px] truncate max-w-[200px] hidden 2xl:inline" title={scenarioName}>{scenarioName}</span>
       
