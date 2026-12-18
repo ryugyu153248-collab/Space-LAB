@@ -62,20 +62,21 @@ export const hasSubsystemView = (k: ModelKind): boolean => k === 'napa2';
 
 /** Real NAPA-2N colours (from the training model). Metalness is kept low: without an environment map Cesium renders strongly metallic PBR materials nearly black. */
 const rgb = (h: number, metallic = 0.1, roughness = 0.55, e = 0): Material => ({ color: [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255, 1], metallic, roughness, ...(e ? { emissive: [(((h >> 16) & 255) / 255) * e, (((h >> 8) & 255) / 255) * e, ((h & 255) / 255) * e] as [number, number, number] } : {}) });
-const PCB = rgb(0x1f6b3a, 0.1, 0.6, 0.15);
+const PCB = rgb(0x6b4423, 0.15, 0.6, 0.2);       // copper-brown PCB as in the reference render
+const COPPER = rgb(0xd9822b, 0.3, 0.5, 0.35);
 const ALU = rgb(0xc3c7cb, 0.3, 0.45, 0.2);
 const BLACK = rgb(0x24272a, 0.15, 0.6, 0.12);
 const STEEL = rgb(0xdfe2e5, 0.35, 0.35, 0.2);
 const PATCH = rgb(0xc7a86c, 0.1, 0.7, 0.25);
 const TAPE = rgb(0xdfe2e5, 0.3, 0.4, 0.3);
-const CELL = rgb(0x1c3f9e, 0.25, 0.3, 0.25);
+const CELL = rgb(0x151d3c, 0.3, 0.25, 0.12);
 const GOLD = rgb(0xd9a93a, 0.35, 0.4, 0.25);
 
 /**
  * NAPA-2 6U CubeSat built from the dimensions/positions of the NAPA-2N 3D training model (mm, body frame: +X flight direction,
  * +Z nadir, −Z zenith, −X thruster face, −Y star-tracker cut-out, +Y stowed deployable panel). 1 model unit = 100 mm (real size ×1, i.e. the
  * 226 × 100 × 340 mm bus is 2.26 × 1.0 × 3.4 units). Realistic view: body-mounted PCB solar panels with cells, MultiScape100 imager,
- * S-band patch cylinder, LED board, GNSS antenna, Sun sensors, star tracker, I2T5 nozzle, magnetometer boom (stowed), UHF/VHF dipoles.
+ * S-band patch cylinder, LED board, GNSS antenna, Sun sensors, star tracker, I2T5 nozzle, magnetometer boom (deployed), UHF/VHF dipoles.
  * Subsystem view: translucent shell + colour-coded internals at approximate stack positions. Simplified geometry, not CAD.
  */
 export function buildNapa2(b: ModelBuilder, style: 'realistic' | 'subsystems'): void {
@@ -103,10 +104,15 @@ export function buildNapa2(b: ModelBuilder, style: 'realistic' | 'subsystems'): 
     SP('x', -1, [-35, 35], z8, 22, 38);                                                         // −X (thruster cut-out in the middle)
     SP('y', -1, x4, z8, 50, 38, (x, z) => x < -10 && z < -85);                                  // −Y with the star-tracker cut-out
     SP('z', -1, [-79, -26, 26, 79], [-21, 21], 50, 38, (x, y) => Math.hypot(x - 25, y + 9.4) < 32 || Math.hypot(x - 44, y - 14.4) < 22);   // −Z (zenith): GNSS + Sun sensor
-    // +Y: stowed deployable 6U array (14 cells) + hold-down & release
-    box('pcb', PCB, [0, 54, 0], [214, 3.4, 332]);
-    for (const x of [-52, 52]) for (let i = 0; i < 7; i++) box('cell', CELL, [x, 56, -135 + i * 45], [92, 1.4, 40]);
-    for (const z of [-150, 0, 150]) box('gold', GOLD, [0, 58, z], [18, 4, 10]);
+    // +Y: deployable 6U array, shown DEPLOYED (hinged on the zenith edge of +Y, unfolded 90° so the cells face zenith) + hold-down & release on the +Y face
+    box('pcb', PCB, [0, HY + 170, -HZ - 2.5], [226, 340, 3]);
+    for (const x of [-52, 52]) for (let i = 0; i < 7; i++) box('cell', CELL, [x, HY + 22 + i * 46, -HZ - 4.6], [96, 42, 1.4]);
+    box('copper', COPPER, [0, HY + 170, -HZ - 4], [3, 330, 0.6]);
+    cyl('steel', STEEL, [0, HY + 1, -HZ - 2], 0, 226, 3);
+    for (const z of [-150, 0, 150]) box('gold', GOLD, [0, HY + 4, z], [18, 4, 10]);
+    box('pcb', PCB, [0, HY - 1.6, 0], [214, 3.2, 332]);                                       // +Y face PCB (under the deployed array)
+    // copper traces on the side panels
+    for (const z of [-150, 150]) box('copper', COPPER, [HX + 0.3, 0, z + 14], [0.6, 80, 2]);
     // nadir (+Z): panel, MultiScape100, S-band cylinder, LED board
     box('alu', ALU, [0, 0, HZ - 2], [226, 100, 4.2]);
     cyl('black', BLACK, [58, 0, HZ + 0.5], 2, 14, 50.5);                                      // imager barrel (protrudes a few mm)
@@ -125,10 +131,11 @@ export function buildNapa2(b: ModelBuilder, style: 'realistic' | 'subsystems'): 
     cyl('steel', STEEL, [-HX - 4, 0, 0], 0, 8, 23, 15); cyl('black', BLACK, [-HX - 9.5, 0, 0], 0, 3, 12.5);
     // −Y: star tracker (Sodern Auriga) with baffle in the cut-out, magnetometer boom stowed along the side
     box('black', BLACK, [-59, -HY + 2, -122], [62, 28, 62]); cyl('black', BLACK, [-59, -HY - 14, -122], 1, 26, 31, 27, 6);
-    box('steel', STEEL, [59, -HY - 4, 5], [10, 8, 270]);
-    // UHF dipoles (±X, zenith end) and VHF dipoles (±Y, nadir end) — stowed antennas shown as short tape stubs
-    for (const sx of [-1, 1]) cyl('tape', TAPE, [sx * (HX + 40), -20, -HZ + 3], 0, 80, 0.7);
-    for (const sy of [-1, 1]) cyl('tape', TAPE, [-43, sy * (HY + 50), HZ - 4], 1, 100, 0.7);
+    cyl('steel', STEEL, [59, -HY - 131, 140], 1, 262, 0.9);                                   // magnetometer boom (deployed, 262 mm)
+    box('steel', STEEL, [59, -HY - 262, 140], [6, 6, 6]);
+    // UHF dipoles (±X, zenith end) and VHF dipoles (±Y, nadir end) — deployed tapes
+    for (const sx of [-1, 1]) cyl('tape', TAPE, [sx * (HX + 100), -20, -HZ + 3], 0, 200, 0.7);
+    for (const sy of [-1, 1]) cyl('tape', TAPE, [-43, sy * (HY + 150), HZ - 4], 1, 300, 0.7);
     return;
   }
   const S = (id: string): Material => hex(SUBSYSTEMS.find((x) => x.id === id)!.color);
