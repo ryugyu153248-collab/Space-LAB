@@ -7,6 +7,9 @@ import { sendNow } from '@/engine/uplink/runner';
 import { stateAt, type Row } from '@/engine/uplink/simulate';
 import { clock, jumpTo } from '@/engine/simulation/runtime';
 import { Chip } from '../common/ui';
+import { shoot } from '@/engine/imaging/shoot';
+import { useImages } from '@/stores/images';
+import { CAMERA } from '@/engine/imaging/capture';
 
 const FLAGS = ['SAFE', 'AOCS', 'Camera', 'LED', 'Thruster armed', 'Firing', 'TXS', 'TRXVU TX', 'Beacon'] as const;
 const flag = (n: (typeof FLAGS)[number], s: ReturnType<typeof stateAt>['state']) => ({ SAFE: s.safe, AOCS: s.aocsPower, Camera: s.camera, LED: s.led, 'Thruster armed': s.thrusterArmed, Firing: s.firing, TXS: s.txs, 'TRXVU TX': s.trxvuTx, Beacon: s.beacon }[n]);
@@ -30,14 +33,34 @@ export function UplinkConsole() {
   const enc = useMemo(() => encodeCommand(def, vals), [def, vals]);
   const cur = stateAt(result, t);
   const pick = (id: string) => { setCmdId(id); const d = findCommand(catalog, id); if (d) setVals(defaultValues(d)); setMsg(null); };
-  const send = (cmd = def.id, v: Values = vals) => setMsg(sendNow(cmd, v));
+  const send = (cmd = def.id, v: Values = vals) => {
+    const r = sendNow(cmd, v); setMsg(r);
+    if (cmd === 'simera_take_image' && r.row?.status === 'executed' && r.row.execAt !== undefined) void shoot(r.row.execAt, useUplink.getState().result && stateAt(useUplink.getState().result, r.row.execAt).state.aocsMode !== 'Imaging' ? 'AOCS ไม่ได้อยู่ในโหมด Imaging — ในการจำลองนี้ภาพยังคงถ่ายตรงใต้ดาวเทียม' : undefined);
+  };
+  const { shots, open: openShot, setOpen: setShot, clear } = useImages();
+  const big = shots.find((x) => x.id === openShot);
   const quick = (cmd: string, by: Record<string, string>) => { const d = findCommand(catalog, cmd)!; const v = defaultValues(d); for (const f of d.fields) if (f.name in by) v[f.key] = by[f.name]; send(cmd, v); };
   const row = msg?.row;
   const waiting = row && row.status === 'executed' && row.sentAt !== undefined && row.sentAt > t + 1000;
   const log = (result?.rows ?? []).slice(-6).reverse();
 
   if (!open) return <button className="btn btn-on absolute left-4 bottom-20 pointer-events-auto" onClick={() => setOpen(true)}>📡 สั่งดาวเทียม</button>;
+  const lightbox = big && (
+    <div className="fixed inset-0 z-50 bg-black/80 grid place-items-center pointer-events-auto" onClick={() => setShot(null)}>
+      <div className="bg-panel border border-edge rounded-lg p-3 max-w-[92vw] max-h-[92vh] overflow-auto text-[11px] text-slate-300" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center gap-2 mb-2"><span className="font-semibold text-slate-100 text-sm">{big.satName} · MultiScape100 (จำลอง)</span><span className="px-1.5 rounded border border-amber-700 bg-amber-900/40 text-amber-300 text-[10px]">SIMULATED</span><button className="ml-auto text-slate-400 hover:text-slate-100" onClick={() => setShot(null)}>✕</button></div>
+        {big.dataUrl ? <img src={big.dataUrl} alt="simulated NAPA-2 image" className="max-h-[68vh] max-w-full mx-auto rounded" /> : <div className="p-8 text-center text-slate-400">{big.status === 'working' ? 'กำลังสร้างภาพ…' : big.note}</div>}
+        <div className="num mt-2 grid grid-cols-2 gap-x-6 gap-y-0.5">
+          <span>เวลา {new Date(big.t).toISOString().slice(0, 19).replace('T', ' ')} UTC</span><span>จุดกึ่งกลาง {big.lat.toFixed(4)}°, {big.lon.toFixed(4)}°</span>
+          <span>ความสูง {big.altKm.toFixed(0)} กม. · ทิศ {big.headingDeg.toFixed(0)}° (บนภาพ = ทิศทางบิน)</span><span>ขนาด {big.widthKm ?? CAMERA.swathKm} × {big.lengthKm ?? 19} กม. (swath {CAMERA.swathKm} กม.)</span>
+        </div>
+        <div className="mt-2 text-slate-500 leading-snug">ความละเอียดตามสเปกกล้อง: {CAMERA.gsdSpec} · {CAMERA.bands}<br />⚠ นี่ไม่ใช่ภาพจริงของ NAPA-2 — เป็นภาพจำลองที่สุ่มตัวอย่างจากแผนที่ดาวเทียม Esri World Imagery (RGB) แล้วเติมลักษณะกล้องแบบ linescan; ไม่มีข้อมูลแบนด์ NIR{big.note ? <><br />{big.note}</> : null}</div>
+        {big.dataUrl && <a className="btn inline-block mt-2" href={big.dataUrl} download={`napa2-sim-${big.t}.png`}>⬇ บันทึก PNG</a>}
+      </div>
+    </div>
+  );
   return (
+    <>{lightbox}
     <div className="absolute left-4 bottom-20 w-[330px] max-h-[calc(100%-9rem)] overflow-y-auto bg-panel/90 backdrop-blur border border-edge rounded-lg pointer-events-auto text-[11px]">
       <div className="sticky top-0 z-10 flex items-center gap-2 px-3 py-2 bg-panel border-b border-edge">
         <span className="font-semibold text-slate-100">📡 Command console</span><span className="px-1.5 rounded border border-amber-700 bg-amber-900/40 text-amber-300 text-[10px]">SIMULATED</span>
@@ -75,8 +98,16 @@ export function UplinkConsole() {
           <div className="text-[10px] uppercase tracking-wide text-slate-500 flex items-center">ประวัติคำสั่ง<button className="ml-auto text-slate-500 hover:text-red-400 normal-case" onClick={() => { useUplink.getState().setPlan([]); setMsg(null); }}>ล้าง</button></div>
           {log.map((r) => <div key={r.entry.id} className="flex gap-2 border-t border-edge/40 py-0.5"><span className="num text-slate-500">{hms(r.sentAt ?? r.entry.at)}</span><span className="flex-1 truncate text-slate-300" title={r.log}>{r.name}</span><Chip level={tone[r.status]}>{r.status}</Chip></div>)}
         </div>}
+        {shots.length > 0 && <div>
+          <div className="text-[10px] uppercase tracking-wide text-slate-500 flex items-center">ภาพที่ถ่าย (จำลอง)<button className="ml-auto text-slate-500 hover:text-red-400 normal-case" onClick={clear}>ล้าง</button></div>
+          <div className="grid grid-cols-3 gap-1 mt-1">{shots.map((x) => (
+            <button key={x.id} className="relative aspect-square rounded border border-edge overflow-hidden bg-black/40 text-[10px] text-slate-400" onClick={() => setShot(x.id)} title={`${x.lat.toFixed(3)}°, ${x.lon.toFixed(3)}°`}>
+              {x.dataUrl ? <img src={x.dataUrl} alt="" className="w-full h-full object-cover" /> : <span className="absolute inset-0 grid place-items-center">{x.status === 'working' ? 'กำลังสร้าง…' : '✕ ล้มเหลว'}</span>}
+            </button>))}</div>
+        </div>}
         <div className="text-[10px] text-slate-600">คำสั่งส่งได้เฉพาะตอนดาวเทียมผ่านสถานี</div>
       </div>
     </div>
+    </>
   );
 }
