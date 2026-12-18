@@ -5,11 +5,8 @@ import { useUplink } from '@/stores/uplink';
 import { findCommand, inputFields } from '@/engine/uplink/catalog';
 import { defaultValues, encodeCommand, toHex, type Values } from '@/engine/uplink/encode';
 import { demoPlan, newEntryId } from '@/engine/uplink/demo';
-import { scenarioActions, simulateUplink, stateAt, type Status } from '@/engine/uplink/simulate';
-import { eciToEcef } from '@/engine/orbital/frames';
-import { lookAngles } from '@/engine/orbital/lookangles';
-import { propagateSatellite } from '@/engine/orbital/propagate';
-import { newEvent } from '@/engine/events/EventManager';
+import { stateAt, type Status } from '@/engine/uplink/simulate';
+import { applyUplinkToScenario, runUplink } from '@/engine/uplink/runner';
 import { jumpTo } from '@/engine/simulation/runtime';
 import { Chip, Field, Sim, fmtUtcInput, inputCls, parseUtc } from '../common/ui';
 
@@ -22,9 +19,9 @@ const FLAGS: [string, (s: ReturnType<typeof stateAt>['state']) => boolean][] = [
 
 /** Command-uplink simulator: ISISpace Flight-Plan-Assembler style plan → VHF uplink during passes → virtual NAPA-2 state. */
 export function UplinkPanel() {
-  const { sat, stn, result: access } = useAccess();
-  const { catalog, plan, result, seed, addEntry, removeEntry, setPlan, setResult, setSeed, loadCatalogXml, resetCatalog } = useUplink();
-  const { addEvent, removeEvent, events, notify } = useStore();
+  const { stn, result: access } = useAccess();
+  const { catalog, plan, result, seed, addEntry, removeEntry, setPlan, setSeed, loadCatalogXml, resetCatalog } = useUplink();
+  const notify = useStore((s) => s.notify);
   const t = useStore((s) => s.clock.time);
   const [cmdId, setCmdId] = useState('simera_take_image');
   const def = findCommand(catalog, cmdId) ?? catalog.commands[0];
@@ -44,27 +41,10 @@ export function UplinkPanel() {
     if (enc.errors.length) return setErr(enc.errors.join('; '));
     setErr(''); addEntry({ id: newEntryId(), cmd: def.id, values: vals, at });
   };
-  const run = () => {
-    if (!sat || !stn) return setErr('Select a satellite and a ground station first.');
-    const elAt = (tt: number) => { const st = propagateSatellite(sat, tt); return st ? lookAngles(stn, eciToEcef(st.r, tt)).el : -1; };
-    setErr(''); setResult(simulateUplink(plan, catalog, passes, elAt, seed));
-  };
+  const run = () => { const r = runUplink(); if ('error' in r) setErr(r.error); else setErr(''); };
   const apply = () => {
-    if (!result || !sat) return;
-    events.filter((e) => e.id.startsWith('upl-')).forEach((e) => removeEvent(e.id));
-    let n = 0;
-    scenarioActions(result).forEach((a, i) => {
-      const id = `upl-${i}`;
-      if (a.effect.kind === 'attitude') {
-        const e = newEvent('attitude', a.t, [sat.id], id); e.name = a.name;
-        e.params = a.effect.mode === 'target' && stn ? { mode: 'target', slewSec: 60, lat: stn.lat * 180 / Math.PI, lon: stn.lon * 180 / Math.PI, alt: stn.alt } : { mode: a.effect.mode === 'target' ? 'nadir' : a.effect.mode, slewSec: 60 };
-        addEvent(e); n++;
-      } else if (a.effect.kind === 'thruster-start') {
-        const e = newEvent('burn', a.t, [sat.id], id); e.name = a.name;
-        e.params = { kind: 'finite', direction: 'prograde', thrust: 0.0002, duration: Math.round(a.duration ?? 600), isp: 800 };
-        addEvent(e); n++;
-      }
-    });
+    if (!result) return;
+    const n = applyUplinkToScenario(result);
     notify(n ? `Added ${n} scenario event(s) from the executed uplink commands (attitude / thruster).` : 'No executed command changes attitude or orbit.');
   };
   const loadFile = async (f?: File | null) => {
