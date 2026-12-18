@@ -1,0 +1,95 @@
+import type { CommandDef } from './catalog';
+import type { Values } from './encode';
+
+/** Virtual NAPA-2 on-board state driven by uplinked commands (simulation model — not the flight software). */
+export interface Napa2State {
+  safe: boolean;
+  aocsPower: boolean; aocsMode: string; reactionWheels: boolean; magnetorquers: boolean; starTracker: boolean; gnss: boolean;
+  thrusterPower: boolean; thrusterArmed: boolean; firing: boolean;
+  camera: boolean; imagesTaken: number; led: boolean;
+  trxvuTx: boolean; txs: boolean; beacon: boolean; sBeacon: boolean; antsUplink: boolean; antsDownlink: boolean;
+  pdhuPower: number; nrRepeat: number; reboots: number;
+}
+export const initialState = (): Napa2State => ({
+  safe: false, aocsPower: true, aocsMode: 'Coarse Pointing', reactionWheels: true, magnetorquers: true, starTracker: false, gnss: true,
+  thrusterPower: false, thrusterArmed: false, firing: false, camera: false, imagesTaken: 0, led: false,
+  trxvuTx: true, txs: false, beacon: true, sBeacon: false, antsUplink: true, antsDownlink: true, pdhuPower: 2, nrRepeat: 5, reboots: 0,
+});
+
+/** Things a command asks the scenario to do (turned into ordinary scenario events). */
+export type SideEffect =
+  | { kind: 'attitude'; mode: 'nadir' | 'sun' | 'target' | 'inertial'; label: string }
+  | { kind: 'thruster-start' } | { kind: 'thruster-stop' };
+
+export interface Outcome { state: Napa2State; log: string; rejected?: string; effects: SideEffect[] }
+
+const optLabel = (def: CommandDef, name: string, v: Values): string => {
+  const f = def.fields.find((x) => x.name === name);
+  const raw = f ? v[f.key] ?? f.default : undefined;
+  return f?.options?.find((o) => String(o.id) === String(raw))?.label ?? String(raw ?? '');
+};
+const optId = (def: CommandDef, name: string, v: Values): number | undefined => {
+  const f = def.fields.find((x) => x.name === name);
+  const raw = f ? v[f.key] ?? f.default ?? f.options?.[0]?.id : undefined;
+  return raw === undefined ? undefined : Number(raw);
+};
+const on = (def: CommandDef, name: string, v: Values) => optId(def, name, v) === 1 || optId(def, name, v) === 255;
+
+const PAYLOAD = new Set(['simera_take_image', 'simera_power', 'led_setpower', 'aocs_thr_firing_arm', 'aocs_thr_firing_start']);
+
+/** Applies one *accepted* command to the virtual state. Only commands with a modelled effect change anything; the rest are logged as "accepted — no modelled effect". */
+export function applyCommand(def: CommandDef, v: Values, s0: Napa2State): Outcome {
+  const s = { ...s0 };
+  const effects: SideEffect[] = [];
+  const done = (log: string): Outcome => ({ state: s, log, effects });
+  const reject = (why: string): Outcome => ({ state: s0, log: `Rejected: ${why}`, rejected: why, effects: [] });
+  if (s0.safe && PAYLOAD.has(def.id)) return reject('satellite is in SAFE mode (clear the safe flag first)');
+
+  switch (def.id) {
+    case 'nr_repeat': s.nrRepeat = Math.max(1, Math.round(Number(v['0:nr_times_to_send'] ?? 5))); return done(`Ground sends every command ${s.nrRepeat}× (not an on-board effect)`);
+    case 'safe_flag': s.safe = false; return done('Safe flag cleared');
+    case 'set_param_bool': {
+      const idx = optId(def, 'index of the flight parameter', v); const val = optId(def, 'Value', v) !== 0;
+      if (idx === 10) { s.beacon = val; return done(`VHF/UHF beacon ${val ? 'enabled' : 'disabled'}`); }
+      if (idx === 12) { s.sBeacon = val; return done(`S-band beacon ${val ? 'enabled' : 'disabled'}`); }
+      if (idx === 26) { s.safe = val; return done(`Safe flag ${val ? 'SET' : 'cleared'}`); }
+      return done('Flight parameter written');
+    }
+    case 'pdhu_powerstate': s.pdhuPower = optId(def, 'Value', v) ?? 0; return done(`PDHU power state = ${optLabel(def, 'Value', v)}`);
+    case 'tx_onoff': {
+      const which = optId(def, 'Which radio?', v) === 1 ? 'txs' : 'trxvuTx'; const val = optId(def, 'Change to:', v) === 255;
+      s[which] = val; return done(`${which === 'txs' ? 'TXS (S-band)' : 'TRXVU'} transmitter ${val ? 'ON' : 'OFF'}`);
+    }
+    case 'beacon_on': s.beacon = true; return done(`Beacon active for ${v['2:For how many seconds?'] ?? '?'} s`);
+    case 'eps_channel_power': {
+      const ch = optId(def, 'Which channel?', v); const val = optId(def, 'OFF or ON?', v) === 255;
+      if (ch === 4) s.antsUplink = val; else if (ch === 5) s.antsDownlink = val; else if (ch === 7) s.txs = val;
+      return done(`EPS channel "${optLabel(def, 'Which channel?', v)}" ${val ? 'ON' : 'OFF'}`);
+    }
+    case 'reboot': s.reboots++; return done('Reboot requested — subsystems restart (state kept in this model)');
+    case 'led_setpower': s.led = optId(def, 'Power state', v) === 255; return done(`LED payload ${s.led ? 'ON' : 'OFF'} (limit 10 min duty / 24 h)`);
+    case 'simera_power': s.camera = optId(def, 'Camera power state', v) === 1; return done(`Simera camera ${s.camera ? 'ON' : 'OFF'}`);
+    case 'simera_take_image':
+      if (!s0.camera) return reject('camera is not powered');
+      s.imagesTaken++; return done(`Image #${s.imagesTaken} captured (needs Imaging pointing; stored on 4 TB mass memory)`);
+    case 'aocs_mode_set': {
+      s.aocsPower = on(def, 'AOCS Power', v); s.aocsMode = optLabel(def, 'AOCS Mode', v);
+      s.magnetorquers = on(def, 'IMTQ', v); s.reactionWheels = on(def, 'Reaction wheels', v); s.gnss = on(def, 'GNSS', v); s.starTracker = on(def, 'Star tracker', v); s.thrusterPower = on(def, 'Thruster', v);
+      if (!s.aocsPower) return done('AOCS powered OFF');
+      const m = s.aocsMode;
+      if (/Imaging|Fine|Coarse/.test(m)) effects.push({ kind: 'attitude', mode: 'nadir', label: `AOCS ${m}` });
+      else if (/Safe/.test(m)) effects.push({ kind: 'attitude', mode: 'sun', label: 'AOCS Safe (sun-pointing)' });
+      else if (/GS Tracking/.test(m)) effects.push({ kind: 'attitude', mode: 'target', label: 'AOCS GS tracking' });
+      return done(`AOCS mode → ${m}`);
+    }
+    case 'aocs_control_target_lvlh_set': return done(`LVLH control target stored (${optLabel(def, 'index', v)}) — offsets not rendered`);
+    case 'aocs_thr_firing_arm':
+      if (!s0.thrusterPower) return reject('thruster is not powered (enable it in the AOCS mode command)');
+      s.thrusterArmed = true; return done('Thruster ARMED');
+    case 'aocs_thr_firing_start':
+      if (!s0.thrusterArmed) return reject('thruster not armed');
+      s.firing = true; effects.push({ kind: 'thruster-start' }); return done('Thruster FIRING (iodine electric propulsion, ~0.2 mN)');
+    case 'aocs_thr_firing_stop': s.firing = false; s.thrusterArmed = false; effects.push({ kind: 'thruster-stop' }); return done('Thruster stopped, disarmed');
+    default: return done(`Accepted — ${def.name} (no modelled effect; logged only)`);
+  }
+}

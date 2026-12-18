@@ -10,7 +10,7 @@ import { propagateSatellite } from '../../orbital/propagate';
 export type ModelKind = 'napa2' | 'iss' | 'tiangong' | 'hubble' | 'starlink' | 'gps' | 'geocomsat' | 'weather' | 'cubesat' | 'generic';
 
 export const MODEL_LABEL: Record<ModelKind, string> = {
-  napa2: 'NAPA-2-like 6U CubeSat (Thai, illustrative)',
+  napa2: 'NAPA-2 6U CubeSat (from NAPA-2N training model)',
   iss: 'ISS-like modular station', tiangong: 'Tiangong-like T-shape station', hubble: 'Hubble-like space telescope', starlink: 'Starlink-like flat-panel',
   gps: 'GNSS (GPS-like) satellite', geocomsat: 'GEO communications satellite', weather: 'Weather / Earth-observation satellite', cubesat: 'CubeSat', generic: 'Generic LEO satellite bus',
 };
@@ -44,12 +44,14 @@ const generic = (b: ModelBuilder) => {
 
 /** Subsystem colour code (matches the legend of the NAPA-2 command-simulator concept). */
 export const SUBSYSTEMS = [
-  { id: 'imager', label: 'Imager (camera)', color: '#f59e0b' },
-  { id: 'adcs', label: 'ADCS', color: '#8b83e6' },
-  { id: 'obc', label: 'OBC', color: '#22a35a' },
+  { id: 'imager', label: 'Imager (MultiScape100)', color: '#f59e0b' },
+  { id: 'adcs', label: 'ADCS (RW, MTQ, STR, GNSS)', color: '#8b83e6' },
+  { id: 'obc', label: 'OBC / PDHU', color: '#22a35a' },
   { id: 'eps', label: 'EPS / battery', color: '#3b82f6' },
-  { id: 'trxvu', label: 'TRXVU (VHF/UHF)', color: '#14a38b' },
-  { id: 'thruster', label: 'Thruster (iodine)', color: '#ef5b3c' },
+  { id: 'trxvu', label: 'TRXVU (VHF up / UHF down)', color: '#14a38b' },
+  { id: 'thruster', label: 'Thruster (iodine I2T5)', color: '#ef5b3c' },
+  { id: 'sband', label: 'S-band TXS + patch', color: '#e879f9' },
+  { id: 'led', label: 'LED payload', color: '#fde047' },
 ] as const;
 const hex = (h: string, a = 1): Material => {
   const c = [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
@@ -58,30 +60,88 @@ const hex = (h: string, a = 1): Material => {
 };
 export const hasSubsystemView = (k: ModelKind): boolean => k === 'napa2';
 
+const PCB: Material = { color: [0.06, 0.26, 0.14, 1], metallic: 0.2, roughness: 0.6 };
+const ALU: Material = { color: [0.74, 0.76, 0.8, 1], metallic: 0.85, roughness: 0.35 };
+const BLACK: Material = { color: [0.05, 0.05, 0.06, 1], metallic: 0.4, roughness: 0.55 };
+const STEEL: Material = { color: [0.55, 0.57, 0.6, 1], metallic: 0.9, roughness: 0.3 };
+const PATCH: Material = { color: [0.8, 0.72, 0.5, 1], metallic: 0.2, roughness: 0.6 };
+const TAPE: Material = { color: [0.82, 0.84, 0.88, 1], metallic: 0.9, roughness: 0.25 };
+
 /**
- * 6U CubeSat (≈10 × 20 × 30 cm, ratio 1 : 2 : 3), long axis along body Z with the imager at the +Z (nadir) end and the thruster at −Z.
- * Realistic view: body-mounted solar cells, aluminium end plates, lens, antennas. Subsystem view: translucent shell + colour-coded internals.
- * Sizes are scaled ×10 for visibility next to the globe (real size is 0.1 × 0.2 × 0.3 m); layout is ILLUSTRATIVE (from public descriptions), not CAD.
+ * NAPA-2 6U CubeSat built from the dimensions/positions of the NAPA-2N 3D training model (mm, body frame: +X flight direction,
+ * +Z nadir, −Z zenith, −X thruster face, −Y star-tracker cut-out, +Y stowed deployable panel). 1 model unit = 100 mm (real size ×1, i.e. the
+ * 226 × 100 × 340 mm bus is 2.26 × 1.0 × 3.4 units). Realistic view: body-mounted PCB solar panels with cells, MultiScape100 imager,
+ * S-band patch cylinder, LED board, GNSS antenna, Sun sensors, star tracker, I2T5 nozzle, magnetometer boom (stowed), UHF/VHF dipoles.
+ * Subsystem view: translucent shell + colour-coded internals at approximate stack positions. Simplified geometry, not CAD.
  */
 export function buildNapa2(b: ModelBuilder, style: 'realistic' | 'subsystems'): void {
-  const X = 1.0, Y = 2.0, Z = 3.0;
+  const k = 0.01;
+  const box = (key: string, m: Material, c: [number, number, number], s: [number, number, number]) => b.box(key, m, [c[0] * k, c[1] * k, c[2] * k], [s[0] * k, s[1] * k, s[2] * k]);
+  const cyl = (key: string, m: Material, c: [number, number, number], axis: 0 | 1 | 2, len: number, r0: number, r1 = r0, seg = 24) => b.cylinder(key, m, [c[0] * k, c[1] * k, c[2] * k], axis, len * k, r0 * k, r1 * k, seg);
+  const HX = 113.15, HY = 50, HZ = 170.25;
   if (style === 'realistic') {
-    b.box('shell', M.dark, [0, 0, 0], [X, Y, Z]);
-    b.box('cell', M.cell, [X / 2 + 0.01, 0, 0], [0.02, Y * 0.92, Z * 0.94]); b.box('cell', M.cell, [-X / 2 - 0.01, 0, 0], [0.02, Y * 0.92, Z * 0.94]);
-    b.box('cell', M.cell, [0, Y / 2 + 0.01, 0], [X * 0.92, 0.02, Z * 0.94]); b.box('cell', M.cell, [0, -Y / 2 - 0.01, 0], [X * 0.92, 0.02, Z * 0.94]);
-    b.box('silver', M.silver, [0, 0, Z / 2 + 0.03], [X, Y, 0.06]); b.box('silver', M.silver, [0, 0, -Z / 2 - 0.03], [X, Y, 0.06]);
-    b.cylinder('dark', M.dark, [0, 0, Z / 2 + 0.2], 2, 0.28, 0.38, 0.4, 24); b.cylinder('lens', M.lens, [0, 0, Z / 2 + 0.35], 2, 0.03, 0.34, 0.34, 24); // imager barrel + lens
-    b.cylinder('silver', M.silver, [0, 0, -Z / 2 - 0.15], 2, 0.2, 0.12, 0.2, 18);                                                              // thruster nozzle
-    b.cylinder('frame', M.frame, [0.6, 0.9, -Z / 2 + 0.1], 2, 1.4, 0.015, 0.015, 6); b.cylinder('frame', M.frame, [-0.6, -0.9, -Z / 2 + 0.1], 0, 1.4, 0.015, 0.015, 6); // UHF / VHF antennas
+    box('frame', BLACK, [0, 0, 0], [220, 94, 336]);                                             // structure core
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) box('frame', BLACK, [sx * 108.9, sy * 45.75, 0], [8.5, 8.5, 340.5]); // anodised rails
+    const SP = (face: 'x' | 'y' | 'z', side: 1 | -1, cols: number[], rows: number[], cw: number, rh: number, skip: (a: number, c: number) => boolean = () => false) => {
+      const off = (face === 'x' ? HX : face === 'y' ? HY : HZ) * side;
+      const pcbSize: [number, number, number] = face === 'x' ? [3.2, 92, 332] : face === 'y' ? [214, 3.2, 332] : [214, 92, 3.2];
+      const pc: [number, number, number] = face === 'x' ? [off - side * 1.6, 0, 0] : face === 'y' ? [0, off - side * 1.6, 0] : [0, 0, off - side * 1.6];
+      box('pcb', PCB, pc, pcbSize);
+      for (const a of cols) for (const c of rows) {
+        if (skip(a, c)) continue;
+        if (face === 'x') box('cell', M.cell, [off + side * 0.6, a, c], [1.4, cw, rh]);
+        else if (face === 'y') box('cell', M.cell, [a, off + side * 0.6, c], [cw, 1.4, rh]);
+        else box('cell', M.cell, [a, c, off + side * 0.6], [cw, rh, 1.4]);
+      }
+    };
+    const z8 = [-145, -104, -63, -21, 21, 63, 104, 145], x4 = [-79, -26, 26, 79];
+    SP('x', 1, [-22, 22], z8, 40, 38);                                                          // +X (flight direction)
+    SP('x', -1, [-35, 35], z8, 22, 38);                                                         // −X (thruster cut-out in the middle)
+    SP('y', -1, x4, z8, 50, 38, (x, z) => x < -10 && z < -85);                                  // −Y with the star-tracker cut-out
+    SP('z', -1, [-79, -26, 26, 79], [-21, 21], 50, 38, (x, y) => Math.hypot(x - 25, y + 9.4) < 32 || Math.hypot(x - 44, y - 14.4) < 22);   // −Z (zenith): GNSS + Sun sensor
+    // +Y: stowed deployable 6U array (14 cells) + hold-down & release
+    box('pcb', PCB, [0, 54, 0], [214, 3.4, 332]);
+    for (const x of [-52, 52]) for (let i = 0; i < 7; i++) box('cell', M.cell, [x, 56, -135 + i * 45], [92, 1.4, 40]);
+    for (const z of [-150, 0, 150]) box('steel', STEEL, [0, 58, z], [18, 4, 10]);
+    // nadir (+Z): panel, MultiScape100, S-band cylinder, LED board
+    box('alu', ALU, [0, 0, HZ - 2], [226, 100, 4.2]);
+    cyl('black', BLACK, [58, 0, HZ + 0.5], 2, 14, 50.5);                                      // imager barrel (protrudes a few mm)
+    cyl('alu', ALU, [58, 0, HZ + 7.2], 2, 1.6, 50.5);
+    cyl('lens', M.lens, [58, 0, HZ + 8.2], 2, 0.6, 46);                                        // aperture glass
+    cyl('black', BLACK, [-58.7, 0, HZ + 18], 2, 38, 40);                                        // S-band cylinder
+    cyl('patch', PATCH, [-58.7, 0, HZ + 37.5], 2, 2.4, 33);                                     // patch antenna
+    box('led', M.silver, [6, -28, HZ + 2], [16, 34, 3]);                                        // LED board
+    for (let i = 0; i < 10; i++) box('ledon', M.red, [6 + (i % 2 ? 4 : -4), -28 + (i >> 1) * 6 - 12, HZ + 4], [2.4, 2.4, 1.6]);
+    // zenith (−Z): GNSS antenna and Sun sensor
+    box('alu', ALU, [25, -9.4, -HZ - 3], [24.5, 24.5, 4]);
+    box('alu', ALU, [44, 14.4, -HZ - 2.5], [27, 27, 4]); box('black', BLACK, [44, 14.4, -HZ - 5], [20, 20, 1]);
+    // Sun sensors on ±X
+    box('alu', ALU, [HX + 5, 10, -36], [4, 27, 27]); box('alu', ALU, [-HX - 5, -3, -52], [4, 27, 27]);
+    // −X: iodine thruster nozzle
+    cyl('steel', STEEL, [-HX - 4, 0, 0], 0, 8, 23, 15); cyl('black', BLACK, [-HX - 9.5, 0, 0], 0, 3, 12.5);
+    // −Y: star tracker (Sodern Auriga) with baffle in the cut-out, magnetometer boom stowed along the side
+    box('black', BLACK, [-59, -HY + 2, -122], [62, 28, 62]); cyl('black', BLACK, [-59, -HY - 14, -122], 1, 26, 31, 27, 6);
+    box('steel', STEEL, [59, -HY - 4, 5], [10, 8, 270]);
+    // UHF dipoles (±X, zenith end) and VHF dipoles (±Y, nadir end) — stowed antennas shown as short tape stubs
+    for (const sx of [-1, 1]) cyl('tape', TAPE, [sx * (HX + 40), -20, -HZ + 3], 0, 80, 0.7);
+    for (const sy of [-1, 1]) cyl('tape', TAPE, [-43, sy * (HY + 50), HZ - 4], 1, 100, 0.7);
     return;
   }
   const S = (id: string): Material => hex(SUBSYSTEMS.find((x) => x.id === id)!.color);
-  b.box('xray', { color: [0.75, 0.8, 0.9, 0.16], metallic: 0, roughness: 0.2 }, [0, 0, 0], [X, Y, Z]);                // translucent shell
-  const slot = (id: string, z: number, len: number, w = 0.8, h = 1.7) => b.box(id, S(id), [0, 0, z], [w, h, len]);
-  b.cylinder('imager', S('imager'), [0, 0, 1.15], 2, 0.5, 0.36, 0.4, 24);       // imager (nadir end)
-  slot('adcs', 0.62, 0.34); slot('obc', 0.2, 0.3); slot('eps', -0.25, 0.45, 0.85, 1.75); slot('trxvu', -0.72, 0.3);
-  b.cylinder('thruster', S('thruster'), [0, 0, -1.2], 2, 0.4, 0.16, 0.3, 18);   // thruster (zenith end)
-  b.cylinder('trxvu', S('trxvu'), [0.62, 0.95, -1.2], 2, 1.0, 0.02, 0.02, 6); b.cylinder('trxvu', S('trxvu'), [-0.62, -0.95, -1.2], 2, 1.0, 0.02, 0.02, 6);
+  box('xray', { color: [0.75, 0.8, 0.9, 0.16], metallic: 0, roughness: 0.2 }, [0, 0, 0], [226, 100, 340]);   // translucent shell
+  cyl('imager', S('imager'), [58, 0, 112], 2, 118, 47.4);                                                   // MultiScape100 (Stack 2)
+  box('sband', S('sband'), [-60, 0, 135], [90, 80, 30]); cyl('sband', S('sband'), [-58.7, 0, 175], 2, 40, 40);  // TXS + patch
+  box('led', S('led'), [6, -28, 168], [16, 34, 3]);
+  box('adcs', S('adcs'), [-35, 0, 80], [100, 80, 16]);                                                      // AOCS computer
+  for (let i = 0; i < 3; i++) box('adcs', S('adcs'), [10 + i * 30 - 30, 0, 45], [26, 50, 26]);               // reaction wheels
+  box('adcs', S('adcs'), [-59, -40, -122], [62, 28, 62]);                                                   // star tracker
+  box('adcs', S('adcs'), [25, -9.4, -150], [24, 24, 8]);                                                    // GNSS
+  cyl('thruster', S('thruster'), [-80, 0, 0], 0, 70, 23);                                                   // I2T5 (Stack 4)
+  box('eps', S('eps'), [0, 0, -30], [190, 80, 14]); box('eps', S('eps'), [0, 0, -50], [190, 80, 14]);          // battery packs + EPS
+  box('obc', S('obc'), [0, 0, -75], [190, 80, 12]); box('obc', S('obc'), [0, 0, -92], [190, 80, 12]);          // iOBC + PDHU
+  box('trxvu', S('trxvu'), [0, 0, -110], [190, 80, 12]);                                                    // TRXVU
+  for (const sx of [-1, 1]) cyl('trxvu', S('trxvu'), [sx * (HX + 40), -20, -HZ + 3], 0, 80, 1.5, 1.5, 8);
+  for (const sy of [-1, 1]) cyl('trxvu', S('trxvu'), [-43, sy * (HY + 50), HZ - 4], 1, 100, 1.5, 1.5, 8);
 }
 
 const BUILD: Record<ModelKind, (b: ModelBuilder) => void> = {

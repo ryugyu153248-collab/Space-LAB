@@ -1,0 +1,1879 @@
+<command xmlns="UplinkCommandPacker" callsignfrom="SatDev1" preprocessoraddress="localhost" preprocessorport="9950">
+	<option position="0" type="short" name="commandType" xmlns="">
+		<item value="nr_repeat" name="Set Nr Times to send a command" description="Sets the number of times any command is transmitted" extratool="internal">
+			<number position="0" type="int" name="nr_times_to_send" default="5" min="1" max="1000" description=""/>
+		</item>
+
+		<item value="set_param_bool" name="Set flight parameter: boolean" description="Sets the value of a flight parameter in the memory of the CDHS platform iOBC">
+			<number position="0" type="char" value="3" description="telecommand group identification" />
+			<number position="1" type="char" value="1" description="telecommand subgroup identification" />
+			<option position="2" type="int" name="index of the flight parameter">
+				<item id="10" value="VHF/UHF Beacon"/>
+				<item id="12" value="S-Band beacon"/>
+				<item id="26" value="Safe flag"/>
+
+			</option>
+			<option position="6" type="char" name="Memory destination" description="Memory destination of the flight parameter value">
+				<item id="0" value="RAM"/>
+				<item id="2" value="RAM+FRAM"/>
+			</option>
+			<option position="7" type="int" name="Value" description="New flight parameter value">
+				<item id="0" value="Disabled"/>
+				<item id="4294967295" value="Enabled"/>
+			</option>
+		</item>
+
+		<item value="safe_flag" name="Clear Safe Flag" description="Clear Safe Flag">
+			<number position="0" type="char" value="3" description="telecommand group identification" />
+			<number position="1" type="char" value="1" description="telecommand subgroup identification" />
+			<number position="2" type="char" value="26" description="index of the flight parameter 26"/>
+			<number position="3" type="char" value="0" description="index of the flight parameter 26"/>
+			<number position="4" type="char" value="0" description="index of the flight parameter 26"/>
+			<number position="5" type="char" value="0" description="index of the flight parameter 26"/>
+			<option position="6" type="char" name="Memory destination" default="2" description="Memory destination of the flight parameter value">
+				<item id="0" value="RAM"/>
+				<item id="2" value="RAM+FRAM"/>
+			</option>
+			<number position="7" type="char" value="0" description="Clear Safe Flag"/>
+			<number position="8" type="char" value="0" description="Clear Safe Flag"/>
+			<number position="9" type="char" value="0" description="Clear Safe Flag"/>
+			<number position="10" type="char" value="0" description="Clear Safe Flag"/>
+		</item>
+		
+		<item value="set_additional_beacons" name="Set flight parameter: additional beacons" description="Enable or disable additional beacons related to the ADCS, the SIMERA camera, and the LED payload">
+			<number position="0" type="char" value="3" description="telecommand group identification" />
+			<number position="1" type="char" value="1" description="telecommand subgroup identification" />
+			<number position="2" type="char" value="88" description="index of the flight parameter 51"/>
+			<number position="3" type="char" value="0" description="index of the flight parameter 51"/>
+			<number position="4" type="char" value="0" description="index of the flight parameter 51"/>
+			<number position="5" type="char" value="0" description="index of the flight parameter 51"/>
+			<option position="6" type="char" name="Memory destination" description="Memory destination of the flight parameter value">
+				<item id="0" value="RAM"/>
+				<item id="2" value="RAM+FRAM"/>
+			</option>
+			<option position="7" type="char" mask="00010000" shift="4" name="Enable extended AOCS beacon" default="0" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+			<option position="7" type="char" mask="10000000" shift="7" name="Enable SIMERA and LED beacon" default="0" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+		</item>
+			
+		<item value="pdhu_powerstate" name="PDHU: Set Power state" description="Sets the PDHU powerstate flight parameter">
+			<number position="0" type="char" value="3" description="telecommand group identification" />
+			<number position="1" type="char" value="1" description="telecommand subgroup identification" />
+			<number position="2" type="char" value="51" description="index of the flight parameter 51"/>
+			<number position="3" type="char" value="0" description="index of the flight parameter 51"/>
+			<number position="4" type="char" value="0" description="index of the flight parameter 51"/>
+			<number position="5" type="char" value="0" description="index of the flight parameter 51"/>
+			<option position="6" type="char" name="Memory destination" description="Memory destination of the flight parameter value">
+				<item id="0" value="RAM"/>
+				<item id="2" value="RAM+FRAM"/>
+			</option>
+			<option position="7" type="char" name="Value" description="flightparameter value">
+				<item id="0" value="Off"/>
+				<item id="1" value="On (always)"/>
+				<item id="2" value="On in nominal mode"/>
+			</option>
+		</item>
+
+		<item value="set_param_enum" name="Set flight parameter: enumerations" description="Sets the value of a flight parameter in the memory of the platform iOBC" >
+			<number position="0" type="char" value="3" description="telecommand group identification" />
+			<number position="1" type="char" value="1" description="telecommand subgroup identification" />
+			<option position="2" type="int" name="index of the flight parameter">
+				<item id="0" value="Operational Mode"/>
+				<item id="36" value="TRXVU default bitrate"/>
+				<item id="38" value="TXS default symbolrate"/>
+				<item id="39" value="TXS default modulation scheme"/>
+				<item id="43" value="TXS default roll-off"/>
+				<item id="50" value="Power control for TXS"/>
+				<item id="51" value="Power control for PDHU"/>
+				<item id="79" value="Command scheduler state"/>
+				<item id="80" value="Command scheduler state - safe mode"/>
+			</option>
+			<option position="6" type="char" name="Memory destination" description="Memory destination of the flight parameter value">
+				<item id="0" value="RAM"/>
+				<item id="2" value="RAM+FRAM"/>
+			</option>
+			<number position="7" type="char" name="Value" description="New flight parameter value" min="0" max="8"/>
+		</item>
+
+		<item value="set_param_16bit" name="Set flight parameter: 16 bit unsigned" description="Sets the value of a flight parameter in the memory of the platform iOBC">
+			<number position="0" type="char" value="3" description="telecommand group identification" />
+			<number position="1" type="char" value="1" description="telecommand subgroup identification" />
+			<option position="2" type="int" name="index of the flight parameter">
+				<item id="8" value="Beacon interval - nominal mode"/>
+				<item id="9" value="Beacon interval - safe mode"/>
+				<item id="17" value="Min / max - short interval duration"/>
+				<item id="18" value="Min / max - long interval duration"/>
+				<item id="20" value="File transfer inactivity timeout"/>
+				<item id="28" value="Ground Station Contact Timeout"/>
+				<item id="32" value="TXS activation wait time"/>
+				<item id="33" value="Maximum transmitter activation duration"/>
+				<item id="46" value="TXS maximum current threshold"/>
+				<item id="47" value="TXS minimum no. of current samples"/>
+				<item id="59" value="AOCS Control Mode Timeout (s)"/>
+				<item id="78" value="PDHU prune interval"/>
+			</option>
+			<option position="6" type="char" name="Memory destination" description="Memory destination of the flight parameter value">
+				<item id="0" value="RAM"/>
+				<item id="2" value="RAM+FRAM"/>
+			</option>
+			<number position="7" type="short" name="Value" description="New flight parameter value"/>
+		</item>
+
+		<item value="set_param_32bit" name="Set flight parameter: 32 bit unsigned" description="Sets the value of a flight parameter in the memory of the platform iOBC" >
+			<number position="0" type="char" value="3" description="telecommand group identification" />
+			<number position="1" type="char" value="1" description="telecommand subgroup identification" />
+			<option position="2" type="int" name="index of the flight parameter">
+				<item id="13" value="S-band beacon interval"/>
+				<item id="14" value="S-band beacon duration"/>
+				<item id="56" value="AOCS maximum angular rate (deg/s)"/>
+				<item id="73" value="GPS time synchronization interval (s)"/>
+				<item id="83" value="LED Duty Cycle ON (s)"/>
+				<item id="84" value="LED Duty Cycle OFF (s)"/>
+			</option>
+			<option position="6" type="char" name="Memory destination" description="Memory destination of the flight parameter value">
+				<item id="0" value="RAM"/>
+				<item id="2" value="RAM+FRAM"/>
+			</option>
+			<number position="7" type="int" name="Value" description="New flight parameter value"/>
+		</item>
+
+		<item value="set_param_hex" name="Set flight parameter: hexadecimal" description="Sets the value of a flight parameter in the memory of the platform iOBC" >
+			<number position="0" type="char" value="3" description="telecommand group identification" />
+			<number position="1" type="char" value="1" description="telecommand subgroup identification" />
+			<number position="2" type="int" name="index of the flight parameter" min="0" max="88"/>
+			<option position="6" type="char" name="Memory destination" description="Memory destination of the flight parameter value">
+				<item id="0" value="RAM"/>
+				<item id="2" value="RAM+FRAM"/>
+			</option>
+			<datablock_variable position="7" type="hex" size="80" name="Hexadecimal value" description="New flight parameter value"/>
+		</item>
+
+		<item value="get_param" name="Get CDHS flight parameter" description="Gets the value of a flight parameter in the memory of the platform iOBC" >
+			<number position="0" type="char" value="3" description="telecommand group identification" />
+			<number position="1" type="char" value="2" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Downlink radio to use" description="radio">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>
+			<number position="3" type="int" name="Flight parameter index" min="0" max="88"/>
+			<option position="7" type="char" name="Memory source" description="memory">
+				<item id="0" value="RAM"/>
+				<item id="1" value="FRAM"/>
+			</option>
+		</item>
+
+		<item value="get_all_param" name="Get all CDHS flight parameters" description="Requests the value of all flight parameters in the memory of the platform iOBC" >
+			<number position="0" type="char" value="3" description="telecommand group identification" />
+			<number position="1" type="char" value="2" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Downlink radio to use" description="radio">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>
+			<number position="3" type="char" value="255" description="all Flight parameters"/>
+			<number position="4" type="char" value="255" description="all Flight parameters"/>
+			<number position="5" type="char" value="255" description="all Flight parameters"/>
+			<number position="6" type="char" value="255" description="all Flight parameters"/>
+			<option position="7" type="char" name="Memory source" description="memory">
+				<item id="0" value="RAM"/>
+				<item id="1" value="FRAM"/>
+			</option>
+		</item>
+
+		<item value="reset_param" name="Reset flight parameter value" description="Resets the value of a flight parameter to its default value" >
+			<number position="0" type="char" value="3" description="telecommand group identification" />
+			<number position="1" type="char" value="16" description="telecommand subgroup identification" />
+			<number position="2" type="int" name="Flight parameter index" min="0" max="88"/>
+			<option position="6" type="char" name="Memory source" description="memory">
+				<item id="0" value="RAM"/>
+				<item id="1" value="FRAM"/>
+			</option>
+		</item>
+
+		<item value="set_time" name="Set Time" description="Update spacecraft time to specified time">
+			<number position="0" type="char" value="4" description="telecommand group identification" />
+			<number position="1" type="char" value="1" description="telecommand subgroup identification" />
+			<option position="2" type="char" mask="00000001" shift="0" name="Also send to PDHU?" default="1" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+			<option position="2" type="char" mask="00010000" shift="4" name="Also send to ADCS?" default="1" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+			<time position="3" type="int" gain="0.001" name="New spacecraft time msec" default="now"/>
+		</item>
+
+		<item value="get_time" name="Get Time" description="Retrieve the current spacecraft time">
+			<number position="0" type="char" value="4" description="telecommand group identification" />
+			<number position="1" type="char" value="2" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Downlink radio to use" description="radio">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>
+		</item>
+
+		<item value="set_time_delayed" name="Set Time (delayed)" description="Update spacecraft time to specified time, with optional delay">
+			<number position="0" type="char" value="4" description="telecommand group identification" />
+			<number position="1" type="char" value="17" description="telecommand subgroup identification" />
+			<option position="2" type="char" mask="00000001" shift="0" name="Also send to PDHU?" default="1" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+			<option position="2" type="char" mask="00010000" shift="4" name="Also send to ADCS?" default="1" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+			<time position="3" type="int" gain="0.001" name="New spacecraft time msec" default="now"/>
+			<number position="7" type="short" name="Delay in msec" default="0"/>
+		</item>
+
+		<item value="reboot" name="Reboot" description="Reboots a specific subsystem or the entire satellite">
+			<number position="0" type="char" value="11" description="telecommand group identification" />
+			<option position="1" type="char" mask="00000001" shift="0" name="AntS downlink" description="flags">
+				<item id="0" value="Do not reboot"/>
+				<item id="1" value="Reboot"/>
+			</option>
+			<option position="1" type="char" mask="00000010" shift="1" name="AntS uplink" description="flags">
+				<item id="0" value="Do not reboot"/>
+				<item id="1" value="Reboot"/>
+			</option>
+			<option position="1" type="char" mask="00000100" shift="2" name="TRXVU soft reset" description="flags">
+				<item id="0" value="Do not reboot"/>
+				<item id="1" value="Reboot"/>
+			</option>
+			<option position="1" type="char" mask="00001000" shift="3" name="TRXVU hard reset" description="flags">
+				<item id="0" value="Do not reboot"/>
+				<item id="1" value="Reboot"/>
+			</option>
+			<option position="1" type="char" mask="00010000" shift="4" name="TXS" description="flags">
+				<item id="0" value="Do not reboot"/>
+				<item id="1" value="Reboot"/>
+			</option>
+			<option position="1" type="char" mask="00100000" shift="5" name="TXS transmitter reset" description="flags">
+				<item id="0" value="Do not reboot"/>
+				<item id="1" value="Reboot"/>
+			</option>
+			<option position="1" type="char" mask="01000000" shift="6" name="EPS hard reset" description="flags">
+				<item id="0" value="Do not reboot"/>
+				<item id="1" value="Reboot"/>
+			</option>
+			<option position="1" type="char" mask="10000000" shift="6" name="CDHS AOCS State Machine Reset" description="flags">
+				<item id="0" value="Do not reboot"/>
+				<item id="1" value="Reboot"/>
+			</option>
+			<option position="2" type="char" mask="00000001" shift="0" name="Platform iOBC" description="flags">
+				<item id="0" value="Do not reboot"/>
+				<item id="1" value="Reboot"/>
+			</option>
+			<option position="2" type="char" mask="00000010" shift="1" name="PDHU software reset" description="flags">
+				<item id="0" value="Do not reboot"/>
+				<item id="1" value="Reboot"/>
+			</option>
+			<option position="2" type="char" mask="00000100" shift="2" name="PDHU supervisor reset" description="flags">
+				<item id="0" value="Do not reboot"/>
+				<item id="1" value="Reboot"/>
+			</option>
+			<option position="2" type="char" mask="00010000" shift="4" name="Simera imager reset" description="flags">
+				<item id="0" value="Do not reboot"/>
+				<item id="1" value="Reboot"/>
+			</option>
+			<option position="2" type="char" mask="00100000" shift="5" name="Simera power cycle" description="flags">
+				<item id="0" value="Do not reboot"/>
+				<item id="1" value="Reboot"/>
+			</option>
+			<option position="2" type="char" mask="01000000" shift="6" name="ADCS Soft Reset" description="flags">
+				<item id="0" value="Do not reboot"/>
+				<item id="1" value="Reboot"/>
+			</option>
+			<option position="2" type="char" mask="10000000" shift="7" name="ADCS Hard Reset" description="flags">
+				<item id="0" value="Do not reboot"/>
+				<item id="1" value="Reboot"/>
+			</option>
+		</item>
+
+		<item value="start_wod_relative" name="WOD: start downlink (relative)" description="Start a downlink of entries from the WOD log relative to the most recent entry. Any other ongoing downlinks will be cancelled">
+			<number position="0" type="char" value="13" description="telecommand group identification" />
+			<number position="1" type="char" value="1" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Downlink radio to use" description="radio">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>
+			<option position="3" type="char" name="Log type" description="log">
+				<item id="0" value="Regular"/>
+				<item id="1" value="ADCS High Resolution"/>
+			</option>
+			<option position="4" type="char" mask="00000001" shift="0" name="OBC" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="4" type="char" mask="00000010" shift="1" name="Radios" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="4" type="char" mask="00000100" shift="2" name="EPS PDM status" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="4" type="char" mask="00001000" shift="3" name="EPS PDM power" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="4" type="char" mask="00010000" shift="4" name="EPS PCM and MPPTs" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="4" type="char" mask="00100000" shift="5" name="EPS batteries" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="4" type="char" mask="01000000" shift="6" name="Deployables" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="5" type="char" mask="00000001" shift="0" name="ADCS data 1" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="5" type="char" mask="00000010" shift="1" name="ADCS data 2" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="5" type="char" mask="00000100" shift="2" name="ADCS data 3" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="5" type="char" mask="00001000" shift="3" name="ADCS data 4" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="5" type="char" mask="00010000" shift="4" name="ADCS Data 5" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="5" type="char" mask="00100000" shift="5" name="ADCS Data 6" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="6" type="char" mask="00000001" shift="0" name="Simera camera" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="6" type="char" mask="00000010" shift="1" name="LED Payload" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="6" type="char" mask="00010000" shift="4" name="PDHU status" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="6" type="char" mask="00100000" shift="5" name="PDHU queue" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="6" type="char" mask="01000000" shift="6" name="Power summary" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="6" type="char" mask="10000000" shift="7" name="Temperature summary" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<number position="7" type="int" name="Number of entries to go back"/>
+			<number position="11" type="int" name="Number of entries to downlink"/>
+			<number position="15" type="short" name="Number of entries to skip"/>
+		</item>
+
+		<item value="start_wod_absolute" name="WOD: start downlink (absolute)" description="Start a downlink of entries from the WOD log starting at a specific entry number. Any other ongoing downlinks will be cancelled">
+			<number position="0" type="char" value="13" description="telecommand group identification" />
+			<number position="1" type="char" value="2" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Downlink radio to use" description="">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>
+			<option position="3" type="char" name="Log type" description="log">
+				<item id="0" value="Regular"/>
+				<item id="1" value="ADCS High Resolution"/>
+			</option>
+			<option position="4" type="char" mask="00000001" shift="0" name="OBC" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="4" type="char" mask="00000010" shift="1" name="Radios" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="4" type="char" mask="00000100" shift="2" name="EPS PDM status" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="4" type="char" mask="00001000" shift="3" name="EPS PDM power" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="4" type="char" mask="00010000" shift="4" name="EPS PCM and MPPTs" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="4" type="char" mask="00100000" shift="5" name="EPS batteries" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="4" type="char" mask="01000000" shift="6" name="Deployables" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="5" type="char" mask="00000001" shift="0" name="ADCS data 1" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="5" type="char" mask="00000010" shift="1" name="ADCS data 2" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="5" type="char" mask="00000100" shift="2" name="ADCS data 3" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="5" type="char" mask="00001000" shift="3" name="ADCS data 4" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="5" type="char" mask="00010000" shift="4" name="ADCS Data 5" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="5" type="char" mask="00100000" shift="5" name="ADCS Data 6" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="6" type="char" mask="00000001" shift="0" name="Simera camera" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="6" type="char" mask="00000010" shift="1" name="LED Payload" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="6" type="char" mask="00010000" shift="4" name="PDHU status" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="6" type="char" mask="00100000" shift="5" name="PDHU queue" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="6" type="char" mask="01000000" shift="6" name="Power summary" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<option position="6" type="char" mask="10000000" shift="7" name="Temperature summary" description="flags">
+				<item id="0" value="Do not include"/>
+				<item id="1" value="Include"/>
+			</option>
+			<number position="7" type="int" name="Start entry number"/>
+			<number position="11" type="int" name="Number of entries to downlink"/>
+			<number position="15" type="short" name="Number of entries to skip"/>
+		</item>
+
+		<item value="wod_stop" name="WOD: stop downlink" description="Cancels any WOD downlink that is currently in progress">
+			<number position="0" type="char" value="13" description="telecommand group identification" />
+			<number position="1" type="char" value="3" description="telecommand subgroup identification" />
+		</item>
+
+		<item value="wod_status" name="WOD: get status information" description="Retrieves the current status of all WOD log">
+			<number position="0" type="char" value="13" description="telecommand group identification" />
+			<number position="1" type="char" value="15" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Downlink radio to use" description="radio">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>
+		</item>
+
+		<item value="clear_wod" name="WOD: clear log" description="Empties a WOD log, removing all entries from all memories">
+			<number position="0" type="char" value="13" description="telecommand group identification" />
+			<number position="1" type="char" value="255" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Log type" description="">
+				<item id="0" value="Regular"/>
+				<item id="1" value="ADCS High Resolution"/>
+			</option>
+		</item>
+
+		<item value="minmax_get" name="Get min/max telemetry values" description="Retrieves the current and previous minimun and maximum values for a min/max telemetry channel" >
+			<number position="0" type="char" value="14" description="telecommand group identification" />
+			<number position="1" type="char" value="1" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Downlink radio to use" description="radio">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>
+			<option position="3" type="char" name="Mix/Max channel ID" default="255" description="channel">
+				<item id="0" value="Batt V"/>
+				<item id="1" value="Power consumed"/>
+				<item id="2" value="Power generated"/>
+				<item id="3" value="Batt 0 temp"/>
+				<item id="4" value="Batt 1 temp"/>
+				<item id="5" value="Panel temp X+"/>
+				<item id="6" value="Panel temp X-"/>
+				<item id="7" value="Panel temp Y+"/>
+				<item id="8" value="Panel temp Y-"/>
+				<item id="9" value="Panel temp Z+"/>
+				<item id="10" value="Panel temp Z-"/>
+				<item id="11" value="Panel temp DEP"/>
+				<item id="12" value="TRXVU PA temp"/>
+				<item id="13" value="HS TxS PA temp"/>
+				<item id="14" value="AOCS MTM temp"/>
+				<item id="15" value="LED Payload temp"/>
+				<item id="16" value="Spinrate X"/>
+				<item id="17" value="Spinrate Y"/>
+				<item id="18" value="Spinrate Z"/>
+				<item id="19" value="Spinrate magnitude"/>
+				<item id="255" value="All channels"/>
+			</option>
+		</item>
+
+		<item value="minmax_reset" name="Reset min/max telemetry channel" description="Resets all min/max values of the indicated telemetry channel">
+			<number position="0" type="char" value="14" description="telecommand group identification" />
+			<number position="1" type="char" value="16" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Mix/Max channel ID" default="255" description="channel">
+				<item id="0" value="Batt V"/>
+				<item id="1" value="Power consumed"/>
+				<item id="2" value="Power generated"/>
+				<item id="3" value="Batt 0 temp"/>
+				<item id="4" value="Batt 1 temp"/>
+				<item id="5" value="Panel temp X+"/>
+				<item id="6" value="Panel temp X-"/>
+				<item id="7" value="Panel temp Y+"/>
+				<item id="8" value="Panel temp Y-"/>
+				<item id="9" value="Panel temp Z+"/>
+				<item id="10" value="Panel temp Z-"/>
+				<item id="11" value="Panel temp DEP"/>
+				<item id="12" value="TRXVU PA temp"/>
+				<item id="13" value="HS TxS PA temp"/>
+				<item id="14" value="AOCS MTM temp"/>
+				<item id="15" value="LED Payload temp"/>
+				<item id="16" value="Spinrate X"/>
+				<item id="17" value="Spinrate Y"/>
+				<item id="18" value="Spinrate Z"/>
+				<item id="19" value="Spinrate magnitude"/>
+				<item id="255" value="All channels"/>
+			</option>
+		</item>
+
+		<item value="move_files" name="PDHU: move files from queue" description="Move files from the payload data reception queue to the appropriate folder so they are available for download to the ground">
+			<number position="0" type="char" value="48" description="telecommand group identification" />
+			<number position="1" type="char" value="4" description="telecommand subgroup identification" />
+			<number position="2" type="int" name="Maximum nr of files"/>
+			<option position="6" type="char" name="From which queue" default="255">
+				<item id="0" value="Raw data products"/>
+				<item id="1" value="J2K data products"/>
+				<item id="2" value="Binned data products"/>
+				<item id="3" value="Unknown data products"/>
+				<item id="255" value="All queues"/>
+			</option>
+			<option position="7" type="char" name="Collate small files?">
+				<item id="0" value="No"/>
+				<item id="255" value="Yes, in a TAR file"/>
+			</option>
+			<option position="8" type="char" name="Override?" description="override">
+				<item id="0" value="No, keep original"/>
+				<item id="255" value="Override"/>
+			</option>
+			<option position="9" type="char" name="Apply encryption?" default="0">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+		</item>
+
+		<item value="pdhu_cmd_status" name="PDHU: check status of last command" description="Check on the execution status of the last I2C commands that has been sent to the PDHU" >
+			<number position="0" type="char" value="48" description="telecommand group identification" />
+			<number position="1" type="char" value="5" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Downlink radio to use" description="radio">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>
+			<option position="3" type="char" name="Type" description="type">
+				<item id="0" value="Non-threaded status"/>
+				<item id="255" value="Threaded status"/>
+			</option>
+		</item>
+
+		<item value="cmdsched_set" name="Command Scheduler: add single command" description="." >
+			<number position="0" type="char" value="80" description="telecommand group identification" />
+			<number position="1" type="char" value="1" description="telecommand subgroup identification" />
+			<number position="2" type="int" name="Command epoch"/>
+			<datablock_variable position="6" type="hex" size="70" name="Command"/>
+		</item>
+
+		<item value="cmdsched_clear" name="Command Scheduler: clear all commands" description=".">
+			<number position="0" type="char" value="80" description="telecommand group identification" />
+			<number position="1" type="char" value="2" description="telecommand subgroup identification" />
+		</item>
+
+		<item value="cmdsched_getstate" name="Command Scheduler: get state" description="." >
+			<number position="0" type="char" value="80" description="telecommand group identification" />
+			<number position="1" type="char" value="3" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Downlink radio to use" description="radio">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>
+		</item>
+
+		<item value="cmdsched_suspendresume" name="Command Scheduler: suspend / resume" description="." >
+			<number position="0" type="char" value="80" description="telecommand group identification" />
+			<number position="1" type="char" value="4" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Action">
+				<item id="0" value="Suspend"/>
+				<item id="1" value="Resume"/>
+			</option>
+		</item>
+
+		<item value="cmdsched_dumptofile" name="Command Scheduler: dump current schedule to file" description=".">
+			<number position="0" type="char" value="80" description="telecommand group identification" />
+			<number position="1" type="char" value="5" description="telecommand subgroup identification" />
+		</item>
+
+		<item value="cmdsched_execfile" name="Command Scheduler: load a schedule from file" description=".">
+			<number position="0" type="char" value="80" description="telecommand group identification" />
+			<number position="1" type="char" value="6" description="telecommand subgroup identification" />
+			<string position="2" size="33" type="filename" name="File name"/>
+			<option position="35" type="char" name="Schedule type">
+				<item id="0" value="Absolute"/>
+				<item id="255" value="Relative"/>
+			</option>
+			<time position="36" type="epochs" name="Start epoch"/>
+			<option position="40" type="char" default="255" name="Clear scheduler first">
+				<item id="0" value="Do no clear"/>
+				<item id="255" value="Clear"/>
+			</option>
+		</item>
+		
+		<item value="led_setpower" name="LED: switch power" description="Turn power to the LED on or off" >
+			<number position="0" type="char" value="172" description="telecommand group identification"/>
+			<number position="1" type="char" value="1" description="telecommand subgroup identification"/>
+			<option position="2" type="char" name="Power state">
+				<item id="0" value="Power OFF"/>
+				<item id="255" value="Power ON"/>
+			</option>
+		</item>
+
+		<item value="sdcard_set" name="SD Card: set active " description="Set the SD card to be used by the iOBC after the next reboot" >
+			<number position="0" type="char" value="255" description="telecommand group identification" />
+			<number position="1" type="char" value="10" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="SD card to use" description="sdcard" min="0" max="1">
+				<item id="0" value="SD Card 0"/>
+				<item id="1" value="SD Card 1"/>
+			</option>
+		</item>
+
+		<item value="sdcard_get" name="SD Card: get information" description="Retrieve status information about the currently active SD card" >
+			<number position="0" type="char" value="255" description="telecommand group identification" />
+			<number position="1" type="char" value="14" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Downlink radio to use" description="radio">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>
+		</item>
+
+		<item value="sdcard_format" name="SD card: format" description="Stop all necessary tasks and then format the currently active SD card before rebooting the iOBC" >
+			<number position="0" type="char" value="255" description="telecommand group identification" />
+			<number position="1" type="char" value="15" description="telecommand subgroup identification" />
+		</item>
+
+		<item value="tx_onoff" name="Radios: TX ON/OFF" description="Enable / Disable radio transmitter" >
+			<number position="0" type="char" value="255" description="telecommand group identification" />
+			<number position="1" type="char" value="16" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Which radio?" description="radio">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>
+			<option position="3" type="char" name="Change to:" default="255" description="desired state">
+				<item id="0" value="after current transmission, OFF"/>
+				<item id="15" value="OFF immediately"/>
+				<item id="255" value="ON (idle)"/>
+			</option>
+		</item>
+
+		<item value="iobc_sw" name="Get iOBC SW version" description="Retrieve version information about the software image currently running on the platform iOBC" >
+			<number position="0" type="char" value="255" description="telecommand group identification" />
+			<number position="1" type="char" value="72" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Which radio?" description="radio">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>
+		</item>
+
+		<item value="pdhu_test" name="PDHU: start/stop test pattern" description="Start or Stop the PDHU from outputting its test pattern over the TXS radio" >
+			<number position="0" type="char" value="255" description="telecommand group identification" />
+			<number position="1" type="char" value="85" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="action">
+				<item id="0" value="Stop"/>
+				<item id="255" value="Start"/>
+			</option>
+		</item>
+
+		<item value="beacon_on" name="Beacon: activate temporarily" description="Temporarily activate the beacon of the satellite" >
+			<number position="0" type="char" value="255" description="telecommand group identification" />
+			<number position="1" type="char" value="188" description="telecommand subgroup identification" />
+			<number position="2" type="short" name="For how many seconds?" description="telecommand subgroup identification" />
+		</item>
+
+		<item value="tx_bitrate" name="Radios: change downlink bitrate / symbolrate" description="Change downlink bitrate or symbolrate for one of the radios" >
+			<number position="0" type="char" value="255" description="telecommand group identification" />
+			<number position="1" type="char" value="203" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Which radio?" description="radio">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>
+			<option position="3" type="char" name="To which rate?" description="bitrate">
+				<item id="1" value="1/8"/>
+				<item id="2" value="1/4"/>
+				<item id="4" value="1/2"/>
+				<item id="8" value="Full"/>
+			</option>
+		</item>
+
+		<item value="eps_channel_power" name="EPS: Switch EPS power channel" description="Switch an individual EPS power channel ON or OFF" >
+			<number position="0" type="char" value="255" description="telecommand group identification" />
+			<number position="1" type="char" value="236" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Which channel?" description="channel id">
+				<item id="4" value="Ants2 uplink 5v" description="DU - 5v sw2"/>
+				<item id="5" value="Ants1 downlink 3v3" description="DU - 3v sw2"/>
+				<item id="6" value="HDRM Solar panel 5v" description="DU - 5v perm"/>
+				<item id="7" value="TXS 5v" description="DU - 16v sw1"/>
+			</option>
+			<option position="3" type="char" name="OFF or ON?">
+				<item id="0" value="OFF"/>
+				<item id="255" value="ON"/>
+			</option>
+		</item>
+
+		<item value="free_hex" name="Free Hex" description="Send a hexadecimal command to the satellite. (ACK ID automatically added)" >
+			<datablock_variable position="0" type="hex" size="80" name="Command"/>
+		</item>
+
+		<item value="update_file_list" name="File Transfer: update file list" description="Update the Satellite File List" extratool="LFTP" >
+			<string position="0" size="40" type="ascii" name="ls arguments" argument="ls" default="/down/*.*" description="arguments for ls request"/>
+			<string position="1" size="40" type="filename" argument="EPOCHHEX.dir" description="name of file in satellite where ls will be written to"/>
+			<option position="2" type="ascii" name="System" argument="">
+				<item id="0" value="CDHS, and do not download" argument="-L radio-settings.rtaf2.cdhs.encrypted.yaml"/>
+                <item id="1" value="CDHS, download via UHF" argument="-L radio-settings.rtaf2.cdhs.encrypted.yaml -downlinkradio 0"/> <!-- index of downlinkradio needs to match index of option tiem in downlink_file -->
+				<item id="2" value="CDHS, download via S-Band" argument="-L radio-settings.rtaf2.cdhs.encrypted.yaml -downlinkradio 1"/> <!-- index of downlinkradio needs to match index of option tiem in downlink_file -->
+				<item id="3" value="PDHU, and do not download" argument="-L radio-settings.rtaf2.pdhu.scrambled.yaml"/>
+                <item id="4" value="PDHU, download via S-Band" argument="-L radio-settings.rtaf2.pdhu.scrambled.yaml -downlinkradio 2"/> <!-- index of downlinkradio needs to match index of option tiem in downlink_file -->
+			</option>
+		</item>
+		<item value="uplink_file" name="File Transfer: uplink a file" description="Uplink a file to the Satellite" extratool="LFTP" >
+			<number position="0" size="" type="int" argument="upload ID" description="session id"/>
+			<string position="1" type="ascii" argument="" name="gateway_download_path" description="path where the file was downloaded into MajorTom (reserved name)"/>
+			<string position="2" size="40" type="filename" argument="-d" name="filename" description="destination filename in the satellite"/>
+			<option position="3" type="ascii" name="Destination" argument="">
+				<item id="0" value="CDHS" argument="-L radio-settings.rtaf2.cdhs.encrypted.yaml"/>
+				<item id="1" value="PDHU" argument="-L radio-settings.rtaf2.pdhu.scrambled.yaml"/>
+			</option>
+		</item>
+		<item value="downlink_file" name="File Transfer: downlink a file" description="Downlink a file from the Satellite" extratool="LFTP" >
+			<number position="0" size="" type="int" argument="download v2 ID" description="session id"/>
+			<string position="1" size="40" type="filename" argument="" name="filename" description="name of file in satellite to download"/> <!-- name of field needs to match CommandPacker code! -->
+			<string position="2" size="40" type="ascii" argument="-l DEST" description="name of file after download"/>
+            <option position="3" type="char" name="Origin" argument="" description="radio to use"> <!-- name of field needs to match CommandPacker code! -->
+				<item id="0" value="CDHS via UHF" argument="-L radio-settings.rtaf2.cdhs.encrypted.yaml"/>
+				<item id="1" value="CDHS via S-band" argument="-L radio-settings.rtaf2.cdhs.encrypted.yaml -r 1"/>
+				<item id="2" value="PDHU via S-band" argument="-L radio-settings.rtaf2.pdhu.scrambled.yaml"/>
+			</option>
+		</item>
+		<item value="copy_file" name="File Transfer: copy a file" description="Copy a file within the satellite's file system" extratool="LFTP" >
+			<string position="0" size="" type="ascii" argument="cp" description="command"/>
+			<string position="1" size="40" type="filename" argument="" name="origin" description="path where file is"/>
+			<string position="2" size="40" type="filename" argument="" name="destination" description="path where the file should be copied to"/>
+			<option position="3" type="ascii" name="System" argument="">
+				<item id="0" value="CDHS" argument="-L radio-settings.rtaf2.cdhs.encrypted.yaml"/>
+				<item id="1" value="PDHU" argument="-L radio-settings.rtaf2.pdhu.scrambled.yaml"/>
+			</option>
+		</item>
+		<item value="remove_file" name="File Transfer: remove a file" description="Delete a file from the satellite's file system" extratool="LFTP" >
+			<string position="0" size="" type="ascii" argument="rm" description="command"/>
+			<string position="1" size="40" type="filename" argument="" name="filename" description="file to be deleted"/>
+			<option position="2" type="ascii" name="System" argument="">
+				<item id="0" value="CDHS" argument="-L radio-settings.rtaf2.cdhs.encrypted.yaml"/>
+				<item id="1" value="PDHU" argument="-L radio-settings.rtaf2.pdhu.scrambled.yaml"/>
+			</option>
+		</item>
+		<item value="close_file" name="File Transfer: forcefully close a file" description="Force the closure of a file so that the file can be interacted with again" extratool="LFTP" >
+			<number position="0" type="short" argument="file" description="command"/>
+			<number position="1" type="short" name="ID" argument="close" description="session id"/>
+			<option position="2" type="ascii" name="System" argument="">
+				<item id="0" value="CDHS" argument="-L radio-settings.rtaf2.cdhs.encrypted.yaml"/>
+				<item id="1" value="PDHU" argument="-L radio-settings.rtaf2.pdhu.scrambled.yaml"/>
+			</option>
+            <number position="3" type="short" name="Repeat request?" argument="-R" default="2" min="0" max="10" description="session id"/>
+		</item>
+		<item value="session_list" name="File Transfer: get open sessions" description="Request to satellite the list of file sessions that are still open" extratool="LFTP" >
+			<number position="0" type="short" argument="session list" description="command"/>
+			<option position="1" type="ascii" name="System" argument="">
+				<item id="0" value="CDHS" argument="-L radio-settings.rtaf2.cdhs.encrypted.yaml"/>
+				<item id="1" value="PDHU" argument="-L radio-settings.rtaf2.pdhu.scrambled.yaml"/>
+			</option>
+			<number position="2" type="short" name="Repeat request?" argument="-R" default="2" min="0" max="10" description=""/>
+		</item>
+		<item value="request_filetransfer" name="PDHU file transfer: request transfer" description="Requests a file transfer between CDHS and one payload" >
+			<number position="0" type="char" value="47" description="telecommand group identification" />
+			<number position="1" type="char" value="1" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Subsystem">
+				<item id="0" value="PDHU" />
+			</option>
+			<option position="3" type="char" name="Which direction of transfer?">
+				<item id="0" value="Payload to CDHS" />
+				<item id="1" value="CDHS to Payload" />
+			</option>
+			<string position="4" size="32" type="ascii" name="CDHS file" />
+			<string position="36" size="32" type="ascii" name="Payload file" />
+		</item>
+		<item value="abort_filetransfer" name="PDHU file transfer: abort transfer" description="Requests CDHS to attempt to stop the ongoing filetransfer">
+			<number position="0" type="char" value="47" description="telecommand group identification" />
+			<number position="1" type="char" value="2" description="telecommand subgroup identification" />
+		</item>
+		<item value="filetransfer_tlm" name="PDHU file transfer: get telemetry" description="Tries to retrieve file transfer telemetry" >
+			<number position="0" type="char" value="47" description="telecommand group identification" />
+			<number position="1" type="char" value="3" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Which radio?" description="radio">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>
+		</item>
+		
+		<item value="pl_firmware_get_bootinfo" name="PDHU/AOCS: get boot info" description="Retrieves info concerning subsystem boot info and metadata" >
+		<number position="0" type="char" value="47" description="telecommand group identification" />
+			<number position="1" type="char" value="7" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Which radio?" description="radio">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>
+			<option position="3" type="char" name="Payload to retrieve information from?" description="payload">
+				<item id="0" value="PDHU"/>
+				<item id="1" value="ADCS"/>
+			</option>
+		</item>
+		
+		<item value="simera_erase" name="Simera:erase" description="Erase a session from the camera memory" >
+			<number position="0" type="char" value="174" description="telecommand group identification"/>
+			<number position="1" type="char" value="1" description="telecommand subgroup identification"/>
+			<number position="2" type="int" name="Session ID" default="4294967295" description="The selected session will be deleted. Special value of 4294967295 (0xFFFFFFFF) will delete the last session. Special value of 2863311530 (0xAAAAAAAA) will delete all session."/>
+		</item>
+		
+		<item value="simera_prepare_snapshot" name="Simera:prepare snapshot image" description="Prepare a snapshot image using the camera" >
+			<number position="0" type="char" value="174" description="telecommand group identification"/>
+			<number position="1" type="char" value="2" description="telecommand subgroup identification"/>
+			<option position="2" type="char" name="Thumbnail factor" description="Thumbnail reduction factor">
+				<item id="0" value="OFF"/>
+				<item id="8" value="8x"/>
+				<item id="16" value="16x"/>
+				<item id="32" value="32x"/>
+				<item id="64" value="64x"/>
+			</option>
+			<option position="3" type="char" name="Binning factor" description="Binning reduction factor">
+				<item id="0" value="OFF"/>
+				<item id="2" value="2x2"/>
+				<item id="4" value="4x4"/>
+			</option>
+			<number position="4" type="char" name="Number of frames" min="1" max="128"/>
+			<number position="5" type="int" name="Frame interval" min="6700" description="Only applicable if Number of Frames > 1"/>
+			<option position="9" type="char" name="Encoding" description="Bits per pixel">
+				<item id="8" value="8bit"/>
+				<item id="10" value="10bit"/>
+			</option>
+			<number position="10" type="int" name="Exposure time" description="In us. For burst captures, exposure time must be at least 50us less than Frame Interval"/>
+			<option position="14" type="char" name="PPS" description="If enabled, then the image will be taken on the next PPS (falling or rising edge)">
+				<item id="0" value="OFF"/>
+				<item id="1" value="falling_edge"/>
+				<item id="3" value="rising_edge"/>
+			</option>
+		</item>
+
+		<item value="simera_prepare_linescan" name="Simera:prepare linescan image" description="Prepare a linescan image using the camera" >
+			<number position="0" type="char" value="174" description="telecommand group identification"/>
+			<number position="1" type="char" value="3" description="telecommand subgroup identification"/>
+			<option position="2" type="char" name="Thumbnail factor" default="8" description="Thumbnail reduction factor">
+				<item id="0" value="OFF"/>
+				<item id="8" value="8x"/>
+				<item id="16" value="16x"/>
+				<item id="32" value="32x"/>
+				<item id="64" value="64x"/>
+			</option>
+			<option position="3" type="char" name="Binning factor" description="Binning reduction factor">
+				<item id="0" value="OFF"/>
+				<item id="2" value="2x2"/>
+				<item id="4" value="4x4"/>
+			</option>
+			<number position="4" type="int" name="Lines" description="Number of rows in the image to be taken"/>
+			<number position="8" type="int" name="Line period" default="735" description="In us"/>
+			<number position="12" type="char" name="Band setup 0" default="4" description="Enable band and number of TDI Stages for this band"/>
+			<number position="13" type="char" name="Band setup 1" default="4" description="Enable band and number of TDI Stages for this band"/>
+			<number position="14" type="char" name="Band setup 2" default="4" description="Enable band and number of TDI Stages for this band"/>
+			<number position="15" type="char" name="Band setup 3" default="4" description="Enable band and number of TDI Stages for this band"/>
+			<number position="16" type="char" name="Band setup 4" default="4" description="Enable band and number of TDI Stages for this band"/>
+			<number position="17" type="char" name="Band setup 5" default="4" description="Enable band and number of TDI Stages for this band"/>
+			<number position="18" type="char" name="Band setup 6" default="4" description="Enable band and number of TDI Stages for this band"/>
+			<number position="19" type="short" name="Band start row 0" default="594" description="Sensor Pixel Row"/>
+			<number position="21" type="short" name="Band start row 1" default="882" description="Sensor Pixel Row"/>
+			<number position="23" type="short" name="Band start row 2" default="1170" description="Sensor Pixel Row"/>
+			<number position="25" type="short" name="Band start row 3" default="1459" description="Sensor Pixel Row"/>
+			<number position="27" type="short" name="Band start row 4" default="1748" description="Sensor Pixel Row"/>
+			<number position="29" type="short" name="Band start row 5" default="2036" description="Sensor Pixel Row"/>
+			<number position="31" type="short" name="Band start row 6" default="2324" description="Sensor Pixel Row"/>
+			<option position="33" type="char" name="Scan direction" default="1">
+				<item id="0" value="positive"/>
+				<item id="1" value="negative"/>
+			</option>
+			<number position="34" type="short" name="Black level" default="20"/>
+			<option position="36" type="char" name="PPS" default="3" description="If enabled, then the image will be taken on the next PPS (falling or rising edge)">
+				<item id="0" value="OFF"/>
+				<item id="1" value="falling_edge"/>
+				<item id="3" value="rising_edge"/>
+			</option>
+		</item>
+
+		<item value="simera_read" name="Simera:tranfers session to PDHU" description="Transfer a session from the Simera camera memory to the PDHU">
+			<number position="0" type="char" value="174" description="telecommand group identification"/>
+			<number position="1" type="char" value="4" description="telecommand subgroup identification"/>
+			<number position="2" type="int" name="Session ID" default="4294967295" description="Special value of 4294967295 (0xFFFFFFFF) will transfer the last session."/>
+			<option position="6" type="char" mask="00000001" shift="0" name="Packet filter: Include Line Data" default="1" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+			<option position="6" type="char" mask="00000010" shift="1" name="Packet filter: Include Thumbnail Line Data" default="1" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+			<option position="6" type="char" mask="00000100" shift="2" name="Packet filter: Include Segment Data Data" default="1" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+			<option position="6" type="char" mask="00001000" shift="3" name="Packet filter: Include User Ancillary Data" default="1" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+			<option position="6" type="char" mask="00010000" shift="4" name="Packet filter: Include Imager Ancillary Data" default="1" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+			<option position="6" type="char" mask="00100000" shift="5" name="Packet filter: Include Time Sync" default="1" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+			<option position="7" type="char" mask="00000001" shift="0" name="Band filter: Include Band 0" default="0" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+			<option position="7" type="char" mask="00000010" shift="1" name="Band filter: Include Band 1" default="0" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+			<option position="7" type="char" mask="00000100" shift="2" name="Band filter: Include Band 2" default="0" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+			<option position="7" type="char" mask="00001000" shift="3" name="Band filter: Include Band 3" default="0" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+			<option position="7" type="char" mask="00010000" shift="4" name="Band filter: Include Band 4" default="0" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+			<option position="7" type="char" mask="000100000" shift="5" name="Band filter: Include Band 5" default="0" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+			<option position="7" type="char" mask="001000000" shift="6" name="Band filter: Include Band 6" default="0" description="flags">
+				<item id="0" value="No"/>
+				<item id="1" value="Yes"/>
+			</option>
+		</item>
+
+		<item value="simera_power" name="Simera:switch power" description="Switch power to the Simera camera on or off" >
+			<number position="0" type="char" value="174" description="telecommand group identification"/>
+			<number position="1" type="char" value="5" description="telecommand subgroup identification"/>
+			<option position="2" type="char" name="Camera power state">
+				<item id="0" value="OFF"/>
+				<item id="1" value="ON"/>
+			</option>
+			<option position="3" type="char" name="Clean power on / off or forced">
+				<item id="0" value="Clean"/>
+				<item id="255" value="Force"/>
+			</option>
+		</item>
+
+		<item value="simera_get_session_list" name="Simera:get session acquisition list" description="Get session acquisition list">
+			<number position="0" type="char" value="174" description="telecommand group identification"/>
+			<number position="1" type="char" value="6" description="telecommand subgroup identification"/>
+			<option position="2" type="char" name="Downlink radio to use">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>
+			<option position="3" type="char" name="The amount of data to download">
+				<item id="0" value="All"/>
+				<item id="255" value="Latest only"/>
+			</option>
+		</item>
+
+		<item value="simera_compress" name="Simera:compress session" description="Compresses the selected session" >
+			<number position="0" type="char" value="174" description="telecommand group identification"/>
+			<number position="1" type="char" value="7" description="telecommand subgroup identification"/>
+			<number position="2" type="int" name="Session ID" default="4294967295" description="Special value of 4294967295 (0xFFFFFFFF) will transfer the last session."/>
+			<number position="6" type="char" name="Ratio" default="0" description="0 for lossless, otherwise lossy between 1 and 255"/>
+		</item>
+		
+		<item value="simera_take_image" name="Simera:take image" description="Take an image" >
+			<number position="0" type="char" value="174" description="telecommand group identification"/>
+			<number position="1" type="char" value="8" description="telecommand subgroup identification"/>
+		</item>
+
+
+		<item value="aocs_control_target_lvlh_multi_mode_set" name="AOCS: Set Control Target to LVLH angles - Multi-Mode" description="Set LVLH angles as the control target of two modes at once" >
+			<number position="0" type="char" value="8" description="telecommand group identification" />
+			<option position="1" type="char" name="Downlink radio to use" description="radio"><item id="0" value="TRXVU"/><item id="1" value="TXS"/></option>
+			<number position="2" type="char" value="47" name="Size of data to send"/>
+			<number position="3" type="char" value="1" name="Address" />
+			<number position="4" type="char" value="2" name="Receive size 0" />
+			<number position="5" type="char" value="0" name="Receive size 1" />
+			<number position="6" type="char" value="38" name="Command ID 0"/>
+			<option position="7" mask="00111111" shift="0" type="char" name="modes_reserved_1_0" description="Reserved for future use">
+				<item id="0" value="modes_reserved_1"/>
+			</option>
+			<option position="7" mask="01000000" shift="6" type="char" name="modes_fine_control" default="1" description="First mode to set target for">
+				<item id="0" value="NONE"/>
+				<item id="1" value="FINE_CONTROL"/>
+			</option>
+			<option position="7" mask="10000000" shift="7" type="char" name="modes_imaging" default="1" description="Second mode to set target for">
+				<item id="0" value="NONE"/>
+				<item id="1" value="IMAGING"/>
+			</option>
+			<option position="8" mask="11111111" shift="0" type="char" name="modes_reserved_2_0" description="modes_reserved_2">
+				<item id="0" value="modes_reserved_2"/>
+			</option>
+			<number position="9"  type="char" description="target_primary_type_0" value="1"/>
+			<number position="10"  type="char" description="target_secondary_type_0" value="255"/>
+			<number position="11"  type="float" name="roll (deg)" gain="0.0174532925199433"/>
+			<number position="15"  type="float" name="pitch (deg)" gain="0.0174532925199433"/>
+			<number position="19"  type="float" name="yaw (deg)" gain="0.0174532925199433"/>
+			<number position="23"  type="char" description="reserved1_0_0" value="0"/>
+			<number position="24"  type="char" description="reserved1_0_1" value="0"/>
+			<number position="25"  type="char" description="reserved1_0_2" value="0"/>
+			<number position="26"  type="char" description="reserved1_0_3" value="0"/>
+			<number position="27"  type="char" description="reserved1_1_0" value="0"/>
+			<number position="28"  type="char" description="reserved1_1_1" value="0"/>
+			<number position="29"  type="char" description="reserved1_1_2" value="0"/>
+			<number position="30"  type="char" description="reserved1_1_3" value="0"/>
+			<number position="31"  type="char" description="reserved2_0_0" value="0"/>
+			<number position="32"  type="char" description="reserved2_0_1" value="0"/>
+			<number position="33"  type="char" description="reserved2_0_2" value="0"/>
+			<number position="34"  type="char" description="reserved2_0_3" value="0"/>
+			<number position="35"  type="char" description="reserved2_1_0" value="0"/>
+			<number position="36"  type="char" description="reserved2_1_1" value="0"/>
+			<number position="37"  type="char" description="reserved2_1_2" value="0"/>
+			<number position="38"  type="char" description="reserved2_1_3" value="0"/>
+			<number position="39"  type="char" description="reserved2_2_0" value="0"/>
+			<number position="40"  type="char" description="reserved2_2_1" value="0"/>
+			<number position="41"  type="char" description="reserved2_2_2" value="0"/>
+			<number position="42"  type="char" description="reserved2_2_3" value="0"/>
+			<number position="43"  type="char" description="reserved2_3_0" value="0"/>
+			<number position="44"  type="char" description="reserved2_3_1" value="0"/>
+			<number position="45"  type="char" description="reserved2_3_2" value="0"/>
+			<number position="46"  type="char" description="reserved2_3_3" value="0"/>
+			<number position="47"  type="char" description="reserved2_4_0" value="0"/>
+			<number position="48"  type="char" description="reserved2_4_1" value="0"/>
+			<number position="49"  type="char" description="reserved2_4_2" value="0"/>
+			<number position="50"  type="char" description="reserved2_4_3" value="0"/>
+			<number position="51"  type="char" description="K_0" value="0"/>
+			<number position="52"  type="char" description="K_1" value="0"/>
+		</item>
+		
+		<item value="aocs_control_target_lvlh_set" name="AOCS: Set Control Target to LVLH angles" description="Set LVLH angles as the control target of a specific mode">
+			<number position="0" type="char" value="8" description="telecommand group identification" />
+			<option position="1" type="char" name="Downlink radio to use" description="radio"><item id="0" value="TRXVU"/><item id="1" value="TXS"/></option>
+			<number position="2" type="char" value="22" name="Size of data to send"/>
+			<number position="3" type="char" value="1" name="Address" />
+			<number position="4" type="char" value="2" name="Receive size 0" />
+			<number position="5" type="char" value="0" name="Receive size 1" />
+			<number position="6" type="char" value="13" name="Command ID 0"/>
+			<option position="7"  type="int" name="index" description="FPDB Index (autogenerated)">
+				<item id="165" value="CONTROL_TARGET_COARSE_POINTING"/>
+				<item id="166" value="CONTROL_TARGET_FINE_CONTROL"/>
+				<item id="167" value="CONTROL_TARGET_IMAGING"/>
+			</option>
+			<number position="11"  type="char" name="offset_0" value="0"/>
+			<number position="12"  type="char" name="offset_1" value="0"/>
+			<number position="13"  type="char" name="size_0" value="14"/>
+			<number position="14"  type="char" name="target_primary_type_0" value="1"/>
+			<number position="15"  type="char" name="target_secondary_type_0" value="255"/>
+			<number position="16"  type="float" name="roll (deg)" gain="0.0174532925199433"/>
+			<number position="20"  type="float" name="pitch (deg)" gain="0.0174532925199433"/>
+			<number position="24"  type="float" name="yaw (deg)" gain="0.0174532925199433"/>
+		</item>
+		
+		<item value="aocs_control_target_quat_set" name="AOCS: Set Control Target to ECI Quaternion" description="Sets an inertial Quaternion as target for a specific mode" >
+			<number position="0" type="char" value="8" description="telecommand group identification" />
+			<option position="1" type="char" name="Downlink radio to use" description="radio"><item id="0" value="TRXVU"/><item id="1" value="TXS"/></option>
+			<number position="2" type="char" value="26" name="Size of data to send"/>
+			<number position="3" type="char" value="1" name="Address" />
+			<number position="4" type="char" value="2" name="Receive size 0" />
+			<number position="5" type="char" value="0" name="Receive size 1" />
+			<number position="6" type="char" value="13" name="Command ID 0"/>
+			<option position="7"  type="int" name="index" description="FPDB Index (autogenerated)">
+				<item id="165" value="CONTROL_TARGET_COARSE_POINTING"/>
+				<item id="166" value="CONTROL_TARGET_FINE_CONTROL"/>
+			</option>
+			<number position="11"  type="char" name="offset_0" value="0"/>
+			<number position="12"  type="char" name="offset_1" value="0"/>
+			<number position="13"  type="char" name="size" value="18"/>
+			<number position="14"  type="char" name="Primary_target" value="0"/>
+			<number position="15"  type="char" name="Secondary_target_(unused)" value="255"/>
+			<number position="16"  type="float" name="q1"/>
+			<number position="20"  type="float" name="q2"/>
+			<number position="24"  type="float" name="q3"/>
+			<number position="28"  type="float" name="q4"/>
+		</item>
+		
+		<item value="aocs_dbg_telemetry_dump" name="AOCS: Dump debugging telemetry to file" description="Dumps into a file the last 30' of AOCS internal telemetry for debug purposes" >
+			<number position="0" type="char" value="8" description="telecommand group identification" />
+			<option position="1" type="char" name="Downlink radio to use" description="radio"><item id="0" value="TRXVU"/><item id="1" value="TXS"/></option>
+			<number position="2" type="char" value="43" name="Size of data to send"/>
+			<number position="3" type="char" value="1" name="Address" />
+			<number position="4" type="char" value="2" name="Receive size 0" />
+			<number position="5" type="char" value="0" name="Receive size 1" />
+			<number position="6" type="char" value="249" name="Command ID 0"/>
+			<option position="7"  type="char" name="type" description="&quot;To be defined&quot;">
+				<item id="0" value="GENHK"/>
+				<item id="1" value="SUBSYS"/>
+				<item id="2" value="AOCS"/>
+				<item id="3" value="AOCS_EX"/>
+			</option>
+			<number position="8"  type="2sint" name="entry_start" />
+			<number position="12"  type="short" name="count" />
+			<number position="14"  type="short" name="skip" />
+			<string position="16" type="filename" size="33" name="filename"/>
+		</item>
+
+		<item value="aocs_fault_log_clear" name="AOCS: Clear fault log" description="Clears the FDIR fault log of the AOCS" >
+			<number position="0" type="char" value="8" description="telecommand group identification" />
+			<option position="1" type="char" name="Downlink radio to use" description="radio"><item id="0" value="TRXVU"/><item id="1" value="TXS"/></option>
+			<number position="2" type="char" value="2" name="Size of data to send"/>
+			<number position="3" type="char" value="1" name="Address" />
+			<number position="4" type="char" value="2" name="Receive size 0" />
+			<number position="5" type="char" value="0" name="Receive size 1" />
+			<number position="6" type="char" value="75" name="Command ID 0"/>
+			<option position="7"  type="char" name="all" description="Bool 8 bit">
+				<item id="255" value="TRUE"/>
+				<item id="0" value="FALSE"/>
+			</option>
+		</item>
+		
+		<item value="aocs_fault_log_entry_get" name="AOCS: Get fault log entry info" description="Retrieves additional information about the selected FDIR fault entry" >
+			<number position="0" type="char" value="8" description="telecommand group identification" />
+			<option position="1" type="char" name="Downlink radio to use" description="radio"><item id="0" value="TRXVU"/><item id="1" value="TXS"/></option>
+			<number position="2" type="char" value="3" name="Size of data to send"/>
+			<number position="3" type="char" value="1" name="Address" />
+			<number position="4" type="char" value="24" name="Receive size 0" />
+			<number position="5" type="char" value="0" name="Receive size 1" />
+			<number position="6" type="char" value="74" name="Command ID 0"/>
+			<number position="7"  type="short" name="entry" />
+		</item>
+		
+		<item value="aocs_file_transfer_begin" name="AOCS: Transfer file between AOCS and CDHS" description="Transfer a file to/from the platform iOBC from/to the AOCS over the UART bus." >
+		  <number position="0" type="char" value="177" description="telecommand group identification"/>
+		  <option position="1" type="char" name="Which direction of transfer?">
+				<item id="1" value="CDHS to AOCS" />
+				<item id="2" value="AOCS to CDHS" />
+		</option>
+		  <string position="2" size="32" type="filename" name="CDHS File Name"/>
+		  <string position="34" size="32" type="filename" name="ADCS File Name"/>
+		</item>
+		
+		<item value="aocs_file_transfer_status_get" name="AOCS: Get file transfer status" description="Retrieve the current status of a file transfer to/from the AOCS" >
+		  <number position="0" type="char" value="177" description="telecommand group identification"/>
+		  <number position="1" type="char" value="3" description="telecommand subgroup identification"/>
+		  <option position="2" type="char" name="Direction of Transfer">
+			<item id="0" value="From ADCS to iOBC"/>
+			<item id="255" value="From iOBC to ADCS"/>
+		  </option>
+		  <option position="3" type="char" name="Downlink radio to use" description="radio">
+			<item id="0" value="TRXVU"/>
+			<item id="1" value="TXS"/>
+		  </option>
+		</item>
+		
+		<item value="aocs_highres_start" name="AOCS: Start telemetry high resolution sampling" description="Start the high resolution (1Hz) sampling of the AOCS telemetry">
+		  <number position="0" type="char" value="173" description="telecommand group identification"/>
+		  <number position="1" type="char" value="16" description="telecommand subgroup identification"/>
+		  <number position="2" type="char" value="255" description="start command"/>
+		  <number position="3" type="short" name="Sampling duration"/>
+		</item>
+		
+		<item value="aocs_highres_stop" name="AOCS: Stop telemetry high resolution sampling" description="Stop the high resolution (1Hz) sampling of the AOCS telemetry" >
+		  <number position="0" type="char" value="173" description="telecommand group identification"/>
+		  <number position="1" type="char" value="16" description="telecommand subgroup identification"/>
+		  <number position="2" type="char" value="0" description="stop command"/>
+		  <number position="3" type="char" value="0" description="field only for ON command"/>
+		  <number position="4" type="char" value="0" description="field only for ON command"/>
+		</item>
+
+		<item value="aocs_mode_set" name="AOCS: Set operating mode (FP)" description="Sets the value of the flight parameter for AOCS mode on the CDHS iOBC">
+			<number position="0" type="char" value="3" description="telecommand group identification" />
+			<number position="1" type="char" value="1" description="telecommand subgroup identification" />
+			<option position="2" type="int" name="AOCS Mode FP Select">
+				<item id="54" value="AOCS Operational Mode" />
+				<item id="58" value="AOCS Safe Mode" />
+			</option>
+			<option position="6" type="char" name="Memory destination" description="Memory destination of the flight parameter value">
+				<item id="0" value="RAM"/>
+				<item id="2" value="RAM+FRAM"/>
+			</option>
+			<option position="7" type="char" name="AOCS Power" description="Turn ON/OFF AOCS">
+				<item id="0" value="OFF"/>
+				<item id="1" value="ON"/>
+			</option>
+			<option position="8" type="char" name="AOCS Mode" description="Set the operating mode of the AOCS">
+				<item id="0" value="Idle" />
+				<item id="1" value="Safe" />
+				<item id="2" value="Rate Estimation" />
+				<item id="3" value="Full State Estimation" />
+				<item id="4" value="Detumbling" />
+				<item id="5" value="Coarse Pointing" />
+				<item id="6" value="Fine Control" />
+				<item id="7" value="Imaging" />
+				<item id="8" value="GS Tracking" />
+			</option>
+			<number position="9" type="char" name="System" value="0" />
+			<number position="10" type="char" name="OBC" value="0" />
+			<number position="11" type="char" name="PDU" value="0" />
+			<number position="12" type="char" name="ADC" value="0" />
+			<number position="13" type="char" name="ADC Int" value="0" />
+			<number position="14" type="char" name="ADC 1" value="0" />
+			<number position="15" type="char" name="ADC 2" value="0" />
+			<number position="16" type="char" name="ADC 3" value="0" />
+			<number position="17" type="char" name="ADC 4" value="0" />
+			<number position="18" type="char" name="ADC 5" value="0" />
+			<number position="19" type="char" name="ADC 6" value="0" />
+			<number position="20" type="char" name="ADC 7" value="0" />
+			<number position="21" type="char" name="ADC 8" value="0" />
+			<option position="22" type="char" name="IMTQ" description="IMTQ power">
+				<item id="0" value="OFF"/>
+				<item id="1" value="ON"/>
+			</option>
+			<number position="23" type="char" name="MTM Ext" value="0" />
+			<option position="24" type="char" name="SCG" description="SCG power">
+				<item id="0" value="OFF"/>
+				<item id="1" value="ON"/>
+			</option>
+			<option position="25" type="char" name="Reaction wheels" description="Reaction wheels power">
+				<item id="0" value="OFF"/>
+				<item id="1" value="ON"/>
+			</option>
+			<number position="26" type="char" name="RW 1" value="0" />
+			<number position="27" type="char" name="RW 2" value="0" />
+			<number position="28" type="char" name="RW 3" value="0" />
+			<number position="29" type="char" name="RW 4" value="0" />
+			<number position="30" type="char" name="HDRM" value="0" />
+			<option position="31" type="char" name="GNSS" description="GNSS power">
+				<item id="0" value="OFF"/>
+				<item id="1" value="ON"/>
+			</option>
+			<option position="32" type="char" name="Star tracker" description="Star tracket power">
+				<item id="0" value="OFF"/>
+				<item id="1" value="ON"/>
+			</option>
+			<number position="33" type="char" name="STR 2" value="0" />
+			<option position="34" type="char" name="Thruster" description="Thruster power">
+				<item id="0" value="OFF"/>
+				<item id="1" value="ON"/>
+			</option>
+		</item>
+
+		<item value="aocs_param_get" name="AOCS: Get a flight parameter" description="Gets the value of a flight parameter from the AOCS">
+			<number position="0" type="char" value="173" description="telecommand group identification" />
+			<number position="1" type="char" value="2" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Downlink radio to use" description="radio">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>			
+			<option position="3" type="int" name="index" description="FPDB Index (autogenerated)">
+				<item id="0000" value="MISSION_NAME"/>
+				<item id="0001" value="MISC_MASS_STORAGE_DEVICE"/>
+				<item id="0002" value="MISC_BOOT_COUNT"/>
+				<item id="0003" value="MISC_SOFTWARE_VERSION"/>
+				<item id="0004" value="MISC_EXPECTED_REBOOT"/>
+				<item id="0005" value="MISC_TELECOMMAND_WATCHDOG_TIMEOUT"/>
+				<item id="0006" value="MISC_I2C_MASTER_SPEED"/>
+				<item id="0015" value="MISC_RESERVED"/>
+				<item id="0016" value="LOG_DIRECTORY"/>
+				<item id="0017" value="LOG_RAM_ENTRIES"/>
+				<item id="0018" value="LOG_FRAM_ENTRIES"/>
+				<item id="0019" value="LOG_FILE_ENTRIES"/>
+				<item id="0020" value="LOG_CURRENT_LEVEL"/>
+				<item id="0021" value="LOG_CURRENT_FILE"/>
+				<item id="0022" value="LOG_QUEUE_SIZE"/>
+				<item id="0023" value="FILE_METADATA_DIRECTORY"/>
+				<item id="0024" value="TLM_GENHK_PERIOD_MS"/>
+				<item id="0025" value="TLM_GENHK_RAM_ENTRIES"/>
+				<item id="0026" value="TLM_GENHK_FILE_ENTRIES"/>
+				<item id="0027" value="TLM_GENHK_FILE_PATH"/>
+				<item id="0028" value="TLM_SUBSYS_PERIOD_MS"/>
+				<item id="0029" value="TLM_SUBSYS_RAM_ENTRIES"/>
+				<item id="0030" value="TLM_SUBSYS_FILE_ENTRIES"/>
+				<item id="0031" value="TLM_SUBSYS_FILE_PATH"/>
+				<item id="0032" value="TLM_AOCS_RAM_ENTRIES"/>
+				<item id="0033" value="TLM_AOCS_FILE_ENTRIES"/>
+				<item id="0034" value="TLM_AOCS_FILE_PATH"/>
+				<item id="0035" value="TLM_AOCS_EX_RAM_ENTRIES"/>
+				<item id="0036" value="TLM_AOCS_EX_FILE_ENTRIES"/>
+				<item id="0037" value="TLM_AOCS_EX_FILE_PATH"/>
+				<item id="0063" value="TLM_RESERVED"/>
+				<item id="0064" value="IMTQ_CONFIG"/>
+				<item id="0065" value="SCG_CONFIG"/>
+				<item id="0066" value="RW_CONFIG"/>
+				<item id="0067" value="GNSS_CONFIG"/>
+				<item id="0068" value="STR_1_CONFIG"/>
+				<item id="0069" value="HDRM_CONFIG"/>
+				<item id="0070" value="LENSRND_FSS_CONFIG"/>
+				<item id="0071" value="MTM_EXT_CONFIG"/>
+				<item id="0072" value="THR_CONFIG"/>
+				<item id="0073" value="GNSS_LOG_CONFIG"/>
+				<item id="0074" value="SCG_RAW_CONFIG"/>
+				<item id="0079" value="SUBSYS_RESERVED"/>
+				<item id="0080" value="FDIR_DISABLED_FAULTS"/>
+				<item id="0081" value="FDIR_RATE_LIMIT"/>
+				<item id="0082" value="FDIR_RATE_LIMIT_TIME_WINDOW"/>
+				<item id="0083" value="FDIR_RATE_LIMIT_MODE_FALLBACK"/>
+				<item id="0084" value="FDIR_SUBSYS_MAX_RETRIES"/>
+				<item id="0085" value="FDIR_SUBSYS_CURRENT_LIMIT_MA"/>
+				<item id="0086" value="FDIR_SUBSYS_CURRENT_LIMIT_TIME_WINDOW_MS"/>
+				<item id="0087" value="FDIR_STATE_EST_VAR_LIMIT"/>
+				<item id="0088" value="FDIR_RATE_EST_VAR_LIMIT"/>
+				<item id="0089" value="FDIR_SUBSYS_REQUIRED"/>
+				<item id="0090" value="FDIR_SUBSYS_REQUIRED_MODE_FALLBACK"/>
+				<item id="0091" value="FDIR_AOCS_PROCESSING_MAX_ERRORS"/>
+				<item id="0127" value="FDIR_RESERVED"/>
+				<item id="0128" value="MOI_STATES"/>
+				<item id="0129" value="MTM_EXT_MOUNTING_STATES"/>
+				<item id="0130" value="PDA_MOUNTING_STATES"/>
+				<item id="0135" value="SATELLITE_STATE_RESERVED"/>
+				<item id="0136" value="TIME_SOURCE"/>
+				<item id="0137" value="TIME_SYNC_INTERVAL_MS"/>
+				<item id="0138" value="TIME_GNSS_UPDATE_SUBSYSTEMS"/>
+				<item id="0139" value="TIME_GNSS_MAX_AGE_MS"/>
+				<item id="0140" value="TIME_PPS_POLARITY"/>
+				<item id="0151" value="TIME_RESERVED"/>
+				<item id="0152" value="TLE"/>
+				<item id="0153" value="OPERATING_MODE"/>
+				<item id="0154" value="OPERATING_MODE_SWITCH_DELAY_MS"/>
+				<item id="0155" value="SUBSYSTEM_AUTO_POWER"/>
+				<item id="0156" value="SUBSYSTEM_AUTO_POWER_OFF"/>
+				<item id="0157" value="HIGH_RESOLUTION_FEEDBACK_FREQUENCY"/>
+				<item id="0159" value="AOCS_STATE_RESERVED"/>
+				<item id="0160" value="CONTROL_TARGET_IDLE"/>
+				<item id="0161" value="CONTROL_TARGET_SAFE"/>
+				<item id="0162" value="CONTROL_TARGET_RATE_ESTIMATION"/>
+				<item id="0163" value="CONTROL_TARGET_FULL_STATE_ESTIMATION"/>
+				<item id="0164" value="CONTROL_TARGET_DETUMBLING"/>
+				<item id="0165" value="CONTROL_TARGET_COARSE_POINTING"/>
+				<item id="0166" value="CONTROL_TARGET_FINE_CONTROL"/>
+				<item id="0167" value="CONTROL_TARGET_IMAGING"/>
+				<item id="0168" value="CONTROL_TARGET_GS_TRACKING"/>
+				<item id="0169" value="CONTROL_TARGET_IMAGING_FMC"/>
+				<item id="0170" value="CONTROL_TARGET_PREPARE_FMC"/>
+				<item id="0171" value="CONTROL_TARGET_GS_TRACKING_DELFT"/>
+				<item id="0172" value="CONTROL_TARGET_12"/>
+				<item id="0173" value="CONTROL_TARGET_13"/>
+				<item id="0174" value="CONTROL_TARGET_14"/>
+				<item id="0175" value="CONTROL_TARGET_15"/>
+				<item id="0179" value="CONTROL_TARGET_RESERVED"/>
+				<item id="0180" value="AOCS_MOI"/>
+				<item id="0181" value="AOCS_LOOP_DURATION"/>
+				<item id="0182" value="AOCS_GSR_IP_TIME"/>
+				<item id="0183" value="AOCS_GSR_RESERVED"/>
+				<item id="0184" value="AOCS_PREDICT_TARGET"/>
+				<item id="0185" value="AOCS_DET_RESIDUAL_DIPOLE_X"/>
+				<item id="0186" value="AOCS_DET_RESIDUAL_DIPOLE_Y"/>
+				<item id="0187" value="AOCS_DET_RESIDUAL_DIPOLE_Z"/>
+				<item id="0188" value="AOCS_RESERVED_6"/>
+				<item id="0189" value="AOCS_RESERVED_7"/>
+				<item id="0190" value="AOCS_RESERVED_8"/>
+				<item id="0191" value="AOCS_RESERVED_9"/>
+				<item id="0192" value="AOCS_RESERVED_10"/>
+				<item id="0193" value="AOCS_RESERVED_11"/>
+				<item id="0194" value="AOCS_EPH_IGRF_MAX_AGE"/>
+				<item id="0195" value="AOCS_EPH_POS_VEL_SOURCE"/>
+				<item id="0196" value="AOCS_EPH_GNSS_MAX_AGE"/>
+				<item id="0197" value="AOCS_SUN_SENSOR_SELECTION"/>
+				<item id="0198" value="AOCS_DET_THRUST_VECTOR"/>
+				<item id="0199" value="AOCS_DET_THRUST_ARM"/>
+				<item id="0200" value="AOCS_MTQ_ACTUATION_DURATION"/>
+				<item id="0201" value="AOCS_MTQ_MOUNTING"/>
+				<item id="0202" value="AOCS_MTQ_SATURATION_LIMIT"/>
+				<item id="0203" value="AOCS_RW_I"/>
+				<item id="0204" value="AOCS_RW_OMEGA_MIN"/>
+				<item id="0205" value="AOCS_RW_OMEGA_MAX"/>
+				<item id="0206" value="AOCS_RW1_MOUNTING"/>
+				<item id="0207" value="AOCS_RW1_DISABLED"/>
+				<item id="0208" value="AOCS_RW1_OMEGA_DEADBAND"/>
+				<item id="0209" value="AOCS_RW1_RESERVED"/>
+				<item id="0210" value="AOCS_RW1_OMEGA_THRESHOLD"/>
+				<item id="0211" value="AOCS_RW2_MOUNTING"/>
+				<item id="0212" value="AOCS_RW2_DISABLED"/>
+				<item id="0213" value="AOCS_RW2_OMEGA_DEADBAND"/>
+				<item id="0214" value="AOCS_RW2_RESERVED"/>
+				<item id="0215" value="AOCS_RW2_OMEGA_THRESHOLD"/>
+				<item id="0216" value="AOCS_RW3_MOUNTING"/>
+				<item id="0217" value="AOCS_RW3_DISABLED"/>
+				<item id="0218" value="AOCS_RW3_OMEGA_DEADBAND"/>
+				<item id="0219" value="AOCS_RW3_RESERVED"/>
+				<item id="0220" value="AOCS_RW3_OMEGA_THRESHOLD"/>
+				<item id="0221" value="AOCS_RW4_MOUNTING"/>
+				<item id="0222" value="AOCS_RW4_DISABLED"/>
+				<item id="0223" value="AOCS_RW4_OMEGA_DEADBAND"/>
+				<item id="0224" value="AOCS_RW4_RESERVED"/>
+				<item id="0225" value="AOCS_RW4_OMEGA_THRESHOLD"/>
+				<item id="0226" value="AOCS_RW_MAX_ACCELERATION"/>
+				<item id="0255" value="AOCS_RESERVED"/>
+				<item id="0256" value="AOCS_MTM_INT_BIAS"/>
+				<item id="0257" value="AOCS_MTM_INT_SCALE_FACTOR"/>
+				<item id="0258" value="AOCS_MTM_INT_NON_ORTHOGONALITY"/>
+				<item id="0259" value="AOCS_MTM_INT_MOUNTING"/>
+				<item id="0260" value="AOCS_MTM_INT_NOISE"/>
+				<item id="0261" value="AOCS_MTM_INT_BIAS_EST_ENABLED"/>
+				<item id="0262" value="AOCS_MTM_INT_FILTER_COEFFICIENT"/>
+				<item id="0263" value="AOCS_MTM_EXT_BIAS"/>
+				<item id="0264" value="AOCS_MTM_EXT_SCALE_FACTOR"/>
+				<item id="0265" value="AOCS_MTM_EXT_NON_ORTHOGONALITY"/>
+				<item id="0266" value="AOCS_MTM_EXT_MOUNTING"/>
+				<item id="0267" value="AOCS_MTM_EXT_NOISE"/>
+				<item id="0268" value="AOCS_MTM_EXT_BIAS_EST_ENABLED"/>
+				<item id="0269" value="AOCS_MTM_EXT_FILTER_COEFFICIENT"/>
+				<item id="0279" value="AOCS_MTM_RESERVED"/>
+				<item id="0280" value="AOCS_PDA_COUNT"/>
+				<item id="0281" value="AOCS_PDA_MOUNTING"/>
+				<item id="0282" value="AOCS_PDA_BIAS"/>
+				<item id="0283" value="AOCS_PDA_ALBEDO_THRESHOLD"/>
+				<item id="0284" value="AOCS_PDA_NOISE"/>
+				<item id="0291" value="AOCS_PDA_RESERVED"/>
+				<item id="0292" value="AOCS_SCG_RAW_BIAS"/>
+				<item id="0293" value="AOCS_SCG_RAW_SCALE_FACTOR"/>
+				<item id="0294" value="AOCS_SCG_RAW_NON_ORTHOGONALITY"/>
+				<item id="0295" value="AOCS_SCG_RAW_MOUNTING"/>
+				<item id="0296" value="AOCS_SCG_RAW_NOISE"/>
+				<item id="0297" value="AOCS_SCG_RAW_BIAS_EST_ENABLED"/>
+				<item id="0298" value="AOCS_SCG_RAW_FILTER_COEFFICIENT"/>
+				<item id="0299" value="AOCS_SCG_FILT_BIAS"/>
+				<item id="0300" value="AOCS_SCG_FILT_SCALE_FACTOR"/>
+				<item id="0301" value="AOCS_SCG_FILT_NON_ORTHOGONALITY"/>
+				<item id="0302" value="AOCS_SCG_FILT_MOUNTING"/>
+				<item id="0303" value="AOCS_SCG_FILT_NOISE"/>
+				<item id="0304" value="AOCS_SCG_FILT_BIAS_EST_ENABLED"/>
+				<item id="0305" value="AOCS_SCG_FILT_FILTER_COEFFICIENT"/>
+				<item id="0315" value="AOCS_SCG_RESERVED"/>
+				<item id="0316" value="AOCS_FSS_1_BIAS"/>
+				<item id="0317" value="AOCS_FSS_1_MOUNTING"/>
+				<item id="0318" value="AOCS_FSS_1_NOISE"/>
+				<item id="0319" value="AOCS_FSS_1_MIN_INTENSITY"/>
+				<item id="0320" value="AOCS_FSS_1_ALPHA_MAX"/>
+				<item id="0321" value="AOCS_FSS_1_BETA_MAX"/>
+				<item id="0322" value="AOCS_FSS_1_CORRECTION_TABLE_ENABLED"/>
+				<item id="0323" value="AOCS_FSS_1_ALPHA_OFFSET"/>
+				<item id="0324" value="AOCS_FSS_1_BETA_OFFSET"/>
+				<item id="0327" value="AOCS_FSS_1_RESERVED"/>
+				<item id="0328" value="AOCS_FSS_2_BIAS"/>
+				<item id="0329" value="AOCS_FSS_2_MOUNTING"/>
+				<item id="0330" value="AOCS_FSS_2_NOISE"/>
+				<item id="0331" value="AOCS_FSS_2_MIN_INTENSITY"/>
+				<item id="0332" value="AOCS_FSS_2_ALPHA_MAX"/>
+				<item id="0333" value="AOCS_FSS_2_BETA_MAX"/>
+				<item id="0334" value="AOCS_FSS_2_CORRECTION_TABLE_ENABLED"/>
+				<item id="0335" value="AOCS_FSS_2_ALPHA_OFFSET"/>
+				<item id="0336" value="AOCS_FSS_2_BETA_OFFSET"/>
+				<item id="0339" value="AOCS_FSS_2_RESERVED"/>
+				<item id="0340" value="AOCS_FSS_3_BIAS"/>
+				<item id="0341" value="AOCS_FSS_3_MOUNTING"/>
+				<item id="0342" value="AOCS_FSS_3_NOISE"/>
+				<item id="0343" value="AOCS_FSS_3_MIN_INTENSITY"/>
+				<item id="0344" value="AOCS_FSS_3_ALPHA_MAX"/>
+				<item id="0345" value="AOCS_FSS_3_BETA_MAX"/>
+				<item id="0346" value="AOCS_FSS_3_CORRECTION_TABLE_ENABLED"/>
+				<item id="0347" value="AOCS_FSS_3_ALPHA_OFFSET"/>
+				<item id="0348" value="AOCS_FSS_3_BETA_OFFSET"/>
+				<item id="0351" value="AOCS_FSS_3_RESERVED"/>
+				<item id="0363" value="AOCS_GNSS_RESERVED"/>
+				<item id="0364" value="AOCS_STR_1_MOUNTING"/>
+				<item id="0365" value="AOCS_STR_1_ATT_NOISE"/>
+				<item id="0366" value="AOCS_STR_1_RATE_NOISE"/>
+				<item id="0367" value="AOCS_STR_1_REFERENCE_FRAME"/>
+				<item id="0375" value="AOCS_STR_1_RESERVED"/>
+				<item id="0387" value="AOCS_STR_2_RESERVED"/>
+				<item id="0447" value="AOCS_SENSOR_RESERVED"/>
+				<item id="0448" value="AOCS_MODE_STATE_EST_0"/>
+				<item id="0449" value="AOCS_MODE_STATE_EST_1"/>
+				<item id="0450" value="AOCS_MODE_STATE_EST_2"/>
+				<item id="0451" value="AOCS_MODE_STATE_EST_3"/>
+				<item id="0452" value="AOCS_MODE_STATE_EST_4"/>
+				<item id="0453" value="AOCS_MODE_STATE_EST_5"/>
+				<item id="0454" value="AOCS_MODE_STATE_EST_6"/>
+				<item id="0455" value="AOCS_MODE_STATE_EST_7"/>
+				<item id="0456" value="AOCS_MODE_STATE_EST_8"/>
+				<item id="0457" value="AOCS_MODE_STATE_EST_9"/>
+				<item id="0458" value="AOCS_MODE_STATE_EST_10"/>
+				<item id="0459" value="AOCS_MODE_STATE_EST_11"/>
+				<item id="0460" value="AOCS_MODE_STATE_EST_12"/>
+				<item id="0461" value="AOCS_MODE_STATE_EST_13"/>
+				<item id="0462" value="AOCS_MODE_STATE_EST_14"/>
+				<item id="0463" value="AOCS_MODE_STATE_EST_15"/>
+				<item id="0464" value="AOCS_MODE_STATE_EST_RESERVED_16"/>
+				<item id="0465" value="AOCS_MODE_STATE_EST_RESERVED_17"/>
+				<item id="0466" value="AOCS_MODE_STATE_EST_RESERVED_18"/>
+				<item id="0467" value="AOCS_MODE_STATE_EST_RESERVED_19"/>
+				<item id="0468" value="AOCS_MODE_STATE_EST_SENSORS_0"/>
+				<item id="0469" value="AOCS_MODE_STATE_EST_SENSORS_1"/>
+				<item id="0470" value="AOCS_MODE_STATE_EST_SENSORS_2"/>
+				<item id="0471" value="AOCS_MODE_STATE_EST_SENSORS_3"/>
+				<item id="0472" value="AOCS_MODE_STATE_EST_SENSORS_4"/>
+				<item id="0473" value="AOCS_MODE_STATE_EST_SENSORS_5"/>
+				<item id="0474" value="AOCS_MODE_STATE_EST_SENSORS_6"/>
+				<item id="0475" value="AOCS_MODE_STATE_EST_SENSORS_7"/>
+				<item id="0476" value="AOCS_MODE_STATE_EST_SENSORS_8"/>
+				<item id="0477" value="AOCS_MODE_STATE_EST_SENSORS_9"/>
+				<item id="0478" value="AOCS_MODE_STATE_EST_SENSORS_10"/>
+				<item id="0479" value="AOCS_MODE_STATE_EST_SENSORS_11"/>
+				<item id="0480" value="AOCS_MODE_STATE_EST_SENSORS_12"/>
+				<item id="0481" value="AOCS_MODE_STATE_EST_SENSORS_13"/>
+				<item id="0482" value="AOCS_MODE_STATE_EST_SENSORS_14"/>
+				<item id="0483" value="AOCS_MODE_STATE_EST_SENSORS_15"/>
+				<item id="0484" value="AOCS_MODE_STATE_EST_SENSORS_RESERVED_16"/>
+				<item id="0485" value="AOCS_MODE_STATE_EST_SENSORS_RESERVED_17"/>
+				<item id="0486" value="AOCS_MODE_STATE_EST_SENSORS_RESERVED_18"/>
+				<item id="0487" value="AOCS_MODE_STATE_EST_SENSORS_RESERVED_19"/>
+				<item id="0488" value="AOCS_MODE_STATE_EST_PARAMS_0"/>
+				<item id="0489" value="AOCS_MODE_STATE_EST_PARAMS_1"/>
+				<item id="0490" value="AOCS_MODE_STATE_EST_PARAMS_2"/>
+				<item id="0491" value="AOCS_MODE_STATE_EST_PARAMS_3"/>
+				<item id="0492" value="AOCS_MODE_STATE_EST_PARAMS_4"/>
+				<item id="0493" value="AOCS_MODE_STATE_EST_PARAMS_5"/>
+				<item id="0494" value="AOCS_MODE_STATE_EST_PARAMS_6"/>
+				<item id="0495" value="AOCS_MODE_STATE_EST_PARAMS_7"/>
+				<item id="0496" value="AOCS_MODE_STATE_EST_PARAMS_8"/>
+				<item id="0497" value="AOCS_MODE_STATE_EST_PARAMS_9"/>
+				<item id="0498" value="AOCS_MODE_STATE_EST_PARAMS_10"/>
+				<item id="0499" value="AOCS_MODE_STATE_EST_PARAMS_11"/>
+				<item id="0500" value="AOCS_MODE_STATE_EST_PARAMS_12"/>
+				<item id="0501" value="AOCS_MODE_STATE_EST_PARAMS_13"/>
+				<item id="0502" value="AOCS_MODE_STATE_EST_PARAMS_14"/>
+				<item id="0503" value="AOCS_MODE_STATE_EST_PARAMS_15"/>
+				<item id="0504" value="AOCS_MODE_STATE_EST_PARAMS_RESERVED_16"/>
+				<item id="0505" value="AOCS_MODE_STATE_EST_PARAMS_RESERVED_17"/>
+				<item id="0506" value="AOCS_MODE_STATE_EST_PARAMS_RESERVED_18"/>
+				<item id="0507" value="AOCS_MODE_STATE_EST_PARAMS_RESERVED_19"/>
+				<item id="0508" value="AOCS_MODE_RAWRATE_EST_0"/>
+				<item id="0509" value="AOCS_MODE_RAWRATE_EST_1"/>
+				<item id="0510" value="AOCS_MODE_RAWRATE_EST_2"/>
+				<item id="0511" value="AOCS_MODE_RAWRATE_EST_3"/>
+				<item id="0512" value="AOCS_MODE_RAWRATE_EST_4"/>
+				<item id="0513" value="AOCS_MODE_RAWRATE_EST_5"/>
+				<item id="0514" value="AOCS_MODE_RAWRATE_EST_6"/>
+				<item id="0515" value="AOCS_MODE_RAWRATE_EST_7"/>
+				<item id="0516" value="AOCS_MODE_RAWRATE_EST_8"/>
+				<item id="0517" value="AOCS_MODE_RAWRATE_EST_9"/>
+				<item id="0518" value="AOCS_MODE_RAWRATE_EST_10"/>
+				<item id="0519" value="AOCS_MODE_RAWRATE_EST_11"/>
+				<item id="0520" value="AOCS_MODE_RAWRATE_EST_12"/>
+				<item id="0521" value="AOCS_MODE_RAWRATE_EST_13"/>
+				<item id="0522" value="AOCS_MODE_RAWRATE_EST_14"/>
+				<item id="0523" value="AOCS_MODE_RAWRATE_EST_15"/>
+				<item id="0524" value="AOCS_MODE_RAWRATE_EST_RESERVED_16"/>
+				<item id="0525" value="AOCS_MODE_RAWRATE_EST_RESERVED_17"/>
+				<item id="0526" value="AOCS_MODE_RAWRATE_EST_RESERVED_18"/>
+				<item id="0527" value="AOCS_MODE_RAWRATE_EST_RESERVED_19"/>
+				<item id="0528" value="AOCS_MODE_RAWRATE_EST_SENSORS_0"/>
+				<item id="0529" value="AOCS_MODE_RAWRATE_EST_SENSORS_1"/>
+				<item id="0530" value="AOCS_MODE_RAWRATE_EST_SENSORS_2"/>
+				<item id="0531" value="AOCS_MODE_RAWRATE_EST_SENSORS_3"/>
+				<item id="0532" value="AOCS_MODE_RAWRATE_EST_SENSORS_4"/>
+				<item id="0533" value="AOCS_MODE_RAWRATE_EST_SENSORS_5"/>
+				<item id="0534" value="AOCS_MODE_RAWRATE_EST_SENSORS_6"/>
+				<item id="0535" value="AOCS_MODE_RAWRATE_EST_SENSORS_7"/>
+				<item id="0536" value="AOCS_MODE_RAWRATE_EST_SENSORS_8"/>
+				<item id="0537" value="AOCS_MODE_RAWRATE_EST_SENSORS_9"/>
+				<item id="0538" value="AOCS_MODE_RAWRATE_EST_SENSORS_10"/>
+				<item id="0539" value="AOCS_MODE_RAWRATE_EST_SENSORS_11"/>
+				<item id="0540" value="AOCS_MODE_RAWRATE_EST_SENSORS_12"/>
+				<item id="0541" value="AOCS_MODE_RAWRATE_EST_SENSORS_13"/>
+				<item id="0542" value="AOCS_MODE_RAWRATE_EST_SENSORS_14"/>
+				<item id="0543" value="AOCS_MODE_RAWRATE_EST_SENSORS_15"/>
+				<item id="0544" value="AOCS_MODE_RAWRATE_EST_SENSORS_RESERVED_16"/>
+				<item id="0545" value="AOCS_MODE_RAWRATE_EST_SENSORS_RESERVED_17"/>
+				<item id="0546" value="AOCS_MODE_RAWRATE_EST_SENSORS_RESERVED_18"/>
+				<item id="0547" value="AOCS_MODE_RAWRATE_EST_SENSORS_RESERVED_19"/>
+				<item id="0548" value="AOCS_MODE_RAWRATE_EST_PARAMS_0"/>
+				<item id="0549" value="AOCS_MODE_RAWRATE_EST_PARAMS_1"/>
+				<item id="0550" value="AOCS_MODE_RAWRATE_EST_PARAMS_2"/>
+				<item id="0551" value="AOCS_MODE_RAWRATE_EST_PARAMS_3"/>
+				<item id="0552" value="AOCS_MODE_RAWRATE_EST_PARAMS_4"/>
+				<item id="0553" value="AOCS_MODE_RAWRATE_EST_PARAMS_5"/>
+				<item id="0554" value="AOCS_MODE_RAWRATE_EST_PARAMS_6"/>
+				<item id="0555" value="AOCS_MODE_RAWRATE_EST_PARAMS_7"/>
+				<item id="0556" value="AOCS_MODE_RAWRATE_EST_PARAMS_8"/>
+				<item id="0557" value="AOCS_MODE_RAWRATE_EST_PARAMS_9"/>
+				<item id="0558" value="AOCS_MODE_RAWRATE_EST_PARAMS_10"/>
+				<item id="0559" value="AOCS_MODE_RAWRATE_EST_PARAMS_11"/>
+				<item id="0560" value="AOCS_MODE_RAWRATE_EST_PARAMS_12"/>
+				<item id="0561" value="AOCS_MODE_RAWRATE_EST_PARAMS_13"/>
+				<item id="0562" value="AOCS_MODE_RAWRATE_EST_PARAMS_14"/>
+				<item id="0563" value="AOCS_MODE_RAWRATE_EST_PARAMS_15"/>
+				<item id="0564" value="AOCS_MODE_RAWRATE_EST_PARAMS_RESERVED_16"/>
+				<item id="0565" value="AOCS_MODE_RAWRATE_EST_PARAMS_RESERVED_17"/>
+				<item id="0566" value="AOCS_MODE_RAWRATE_EST_PARAMS_RESERVED_18"/>
+				<item id="0567" value="AOCS_MODE_RAWRATE_EST_PARAMS_RESERVED_19"/>
+				<item id="0568" value="AOCS_MODE_MAG_SENSOR_0"/>
+				<item id="0569" value="AOCS_MODE_MAG_SENSOR_1"/>
+				<item id="0570" value="AOCS_MODE_MAG_SENSOR_2"/>
+				<item id="0571" value="AOCS_MODE_MAG_SENSOR_3"/>
+				<item id="0572" value="AOCS_MODE_MAG_SENSOR_4"/>
+				<item id="0573" value="AOCS_MODE_MAG_SENSOR_5"/>
+				<item id="0574" value="AOCS_MODE_MAG_SENSOR_6"/>
+				<item id="0575" value="AOCS_MODE_MAG_SENSOR_7"/>
+				<item id="0576" value="AOCS_MODE_MAG_SENSOR_8"/>
+				<item id="0577" value="AOCS_MODE_MAG_SENSOR_9"/>
+				<item id="0578" value="AOCS_MODE_MAG_SENSOR_10"/>
+				<item id="0579" value="AOCS_MODE_MAG_SENSOR_11"/>
+				<item id="0580" value="AOCS_MODE_MAG_SENSOR_12"/>
+				<item id="0581" value="AOCS_MODE_MAG_SENSOR_13"/>
+				<item id="0582" value="AOCS_MODE_MAG_SENSOR_14"/>
+				<item id="0583" value="AOCS_MODE_MAG_SENSOR_15"/>
+				<item id="0584" value="AOCS_MODE_MAG_SENSOR_RESERVED_16"/>
+				<item id="0585" value="AOCS_MODE_MAG_SENSOR_RESERVED_17"/>
+				<item id="0586" value="AOCS_MODE_MAG_SENSOR_RESERVED_18"/>
+				<item id="0587" value="AOCS_MODE_MAG_SENSOR_RESERVED_19"/>
+				<item id="0588" value="AOCS_MODE_CONTROLLER_0"/>
+				<item id="0589" value="AOCS_MODE_CONTROLLER_1"/>
+				<item id="0590" value="AOCS_MODE_CONTROLLER_2"/>
+				<item id="0591" value="AOCS_MODE_CONTROLLER_3"/>
+				<item id="0592" value="AOCS_MODE_CONTROLLER_4"/>
+				<item id="0593" value="AOCS_MODE_CONTROLLER_5"/>
+				<item id="0594" value="AOCS_MODE_CONTROLLER_6"/>
+				<item id="0595" value="AOCS_MODE_CONTROLLER_7"/>
+				<item id="0596" value="AOCS_MODE_CONTROLLER_8"/>
+				<item id="0597" value="AOCS_MODE_CONTROLLER_9"/>
+				<item id="0598" value="AOCS_MODE_CONTROLLER_10"/>
+				<item id="0599" value="AOCS_MODE_CONTROLLER_11"/>
+				<item id="0600" value="AOCS_MODE_CONTROLLER_12"/>
+				<item id="0601" value="AOCS_MODE_CONTROLLER_13"/>
+				<item id="0602" value="AOCS_MODE_CONTROLLER_14"/>
+				<item id="0603" value="AOCS_MODE_CONTROLLER_15"/>
+				<item id="0604" value="AOCS_MODE_CONTROLLER_RESERVED_16"/>
+				<item id="0605" value="AOCS_MODE_CONTROLLER_RESERVED_17"/>
+				<item id="0606" value="AOCS_MODE_CONTROLLER_RESERVED_18"/>
+				<item id="0607" value="AOCS_MODE_CONTROLLER_RESERVED_19"/>
+				<item id="0608" value="AOCS_MODE_CTRL_LAW_0"/>
+				<item id="0609" value="AOCS_MODE_CTRL_LAW_1"/>
+				<item id="0610" value="AOCS_MODE_CTRL_LAW_2"/>
+				<item id="0611" value="AOCS_MODE_CTRL_LAW_3"/>
+				<item id="0612" value="AOCS_MODE_CTRL_LAW_4"/>
+				<item id="0613" value="AOCS_MODE_CTRL_LAW_5"/>
+				<item id="0614" value="AOCS_MODE_CTRL_LAW_6"/>
+				<item id="0615" value="AOCS_MODE_CTRL_LAW_7"/>
+				<item id="0616" value="AOCS_MODE_CTRL_LAW_8"/>
+				<item id="0617" value="AOCS_MODE_CTRL_LAW_9"/>
+				<item id="0618" value="AOCS_MODE_CTRL_LAW_10"/>
+				<item id="0619" value="AOCS_MODE_CTRL_LAW_11"/>
+				<item id="0620" value="AOCS_MODE_CTRL_LAW_12"/>
+				<item id="0621" value="AOCS_MODE_CTRL_LAW_13"/>
+				<item id="0622" value="AOCS_MODE_CTRL_LAW_14"/>
+				<item id="0623" value="AOCS_MODE_CTRL_LAW_15"/>
+				<item id="0624" value="AOCS_MODE_CTRL_LAW_RESERVED_16"/>
+				<item id="0625" value="AOCS_MODE_CTRL_LAW_RESERVED_17"/>
+				<item id="0626" value="AOCS_MODE_CTRL_LAW_RESERVED_18"/>
+				<item id="0627" value="AOCS_MODE_CTRL_LAW_RESERVED_19"/>
+				<item id="0628" value="AOCS_MODE_CTRL_PARAMS_0"/>
+				<item id="0629" value="AOCS_MODE_CTRL_PARAMS_1"/>
+				<item id="0630" value="AOCS_MODE_CTRL_PARAMS_2"/>
+				<item id="0631" value="AOCS_MODE_CTRL_PARAMS_3"/>
+				<item id="0632" value="AOCS_MODE_CTRL_PARAMS_4"/>
+				<item id="0633" value="AOCS_MODE_CTRL_PARAMS_5"/>
+				<item id="0634" value="AOCS_MODE_CTRL_PARAMS_6"/>
+				<item id="0635" value="AOCS_MODE_CTRL_PARAMS_7"/>
+				<item id="0636" value="AOCS_MODE_CTRL_PARAMS_8"/>
+				<item id="0637" value="AOCS_MODE_CTRL_PARAMS_9"/>
+				<item id="0638" value="AOCS_MODE_CTRL_PARAMS_10"/>
+				<item id="0639" value="AOCS_MODE_CTRL_PARAMS_11"/>
+				<item id="0640" value="AOCS_MODE_CTRL_PARAMS_12"/>
+				<item id="0641" value="AOCS_MODE_CTRL_PARAMS_13"/>
+				<item id="0642" value="AOCS_MODE_CTRL_PARAMS_14"/>
+				<item id="0643" value="AOCS_MODE_CTRL_PARAMS_15"/>
+				<item id="0644" value="AOCS_MODE_CTRL_PARAMS_RESERVED_16"/>
+				<item id="0645" value="AOCS_MODE_CTRL_PARAMS_RESERVED_17"/>
+				<item id="0646" value="AOCS_MODE_CTRL_PARAMS_RESERVED_18"/>
+				<item id="0647" value="AOCS_MODE_CTRL_PARAMS_RESERVED_19"/>
+				<item id="0648" value="AOCS_MODE_MOMENTUM_MANAGEMENT_0"/>
+				<item id="0649" value="AOCS_MODE_MOMENTUM_MANAGEMENT_1"/>
+				<item id="0650" value="AOCS_MODE_MOMENTUM_MANAGEMENT_2"/>
+				<item id="0651" value="AOCS_MODE_MOMENTUM_MANAGEMENT_3"/>
+				<item id="0652" value="AOCS_MODE_MOMENTUM_MANAGEMENT_4"/>
+				<item id="0653" value="AOCS_MODE_MOMENTUM_MANAGEMENT_5"/>
+				<item id="0654" value="AOCS_MODE_MOMENTUM_MANAGEMENT_6"/>
+				<item id="0655" value="AOCS_MODE_MOMENTUM_MANAGEMENT_7"/>
+				<item id="0656" value="AOCS_MODE_MOMENTUM_MANAGEMENT_8"/>
+				<item id="0657" value="AOCS_MODE_MOMENTUM_MANAGEMENT_9"/>
+				<item id="0658" value="AOCS_MODE_MOMENTUM_MANAGEMENT_10"/>
+				<item id="0659" value="AOCS_MODE_MOMENTUM_MANAGEMENT_11"/>
+				<item id="0660" value="AOCS_MODE_MOMENTUM_MANAGEMENT_12"/>
+				<item id="0661" value="AOCS_MODE_MOMENTUM_MANAGEMENT_13"/>
+				<item id="0662" value="AOCS_MODE_MOMENTUM_MANAGEMENT_14"/>
+				<item id="0663" value="AOCS_MODE_MOMENTUM_MANAGEMENT_15"/>
+				<item id="0664" value="AOCS_MODE_MOMENTUM_MANAGEMENT_RESERVED_16"/>
+				<item id="0665" value="AOCS_MODE_MOMENTUM_MANAGEMENT_RESERVED_17"/>
+				<item id="0666" value="AOCS_MODE_MOMENTUM_MANAGEMENT_RESERVED_18"/>
+				<item id="0667" value="AOCS_MODE_MOMENTUM_MANAGEMENT_RESERVED_19"/>
+				<item id="0668" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_0"/>
+				<item id="0669" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_1"/>
+				<item id="0670" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_2"/>
+				<item id="0671" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_3"/>
+				<item id="0672" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_4"/>
+				<item id="0673" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_5"/>
+				<item id="0674" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_6"/>
+				<item id="0675" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_7"/>
+				<item id="0676" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_8"/>
+				<item id="0677" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_9"/>
+				<item id="0678" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_10"/>
+				<item id="0679" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_11"/>
+				<item id="0680" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_12"/>
+				<item id="0681" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_13"/>
+				<item id="0682" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_14"/>
+				<item id="0683" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_15"/>
+				<item id="0684" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_RESERVED_16"/>
+				<item id="0685" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_RESERVED_17"/>
+				<item id="0686" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_RESERVED_18"/>
+				<item id="0687" value="AOCS_MODE_MOMENTUM_MANAGEMENT_PARAMS_RESERVED_19"/>
+				<item id="0688" value="AOCS_MODE_RW_REF_SPEED_0"/>
+				<item id="0689" value="AOCS_MODE_RW_REF_SPEED_1"/>
+				<item id="0690" value="AOCS_MODE_RW_REF_SPEED_2"/>
+				<item id="0691" value="AOCS_MODE_RW_REF_SPEED_3"/>
+				<item id="0692" value="AOCS_MODE_RW_REF_SPEED_4"/>
+				<item id="0693" value="AOCS_MODE_RW_REF_SPEED_5"/>
+				<item id="0694" value="AOCS_MODE_RW_REF_SPEED_6"/>
+				<item id="0695" value="AOCS_MODE_RW_REF_SPEED_7"/>
+				<item id="0696" value="AOCS_MODE_RW_REF_SPEED_8"/>
+				<item id="0697" value="AOCS_MODE_RW_REF_SPEED_9"/>
+				<item id="0698" value="AOCS_MODE_RW_REF_SPEED_10"/>
+				<item id="0699" value="AOCS_MODE_RW_REF_SPEED_11"/>
+				<item id="0700" value="AOCS_MODE_RW_REF_SPEED_12"/>
+				<item id="0701" value="AOCS_MODE_RW_REF_SPEED_13"/>
+				<item id="0702" value="AOCS_MODE_RW_REF_SPEED_14"/>
+				<item id="0703" value="AOCS_MODE_RW_REF_SPEED_15"/>
+				<item id="0704" value="AOCS_MODE_RW_REF_SPEED_RESERVED_16"/>
+				<item id="0705" value="AOCS_MODE_RW_REF_SPEED_RESERVED_17"/>
+				<item id="0706" value="AOCS_MODE_RW_REF_SPEED_RESERVED_18"/>
+				<item id="0707" value="AOCS_MODE_RW_REF_SPEED_RESERVED_19"/>
+				<item id="1087" value="AOCS_MODE_RESERVED"/>
+				<item id="1088" value="NUM"/>
+				<item id="2147483647" value="ALL"/>
+			</option>
+			<option position="7" type="char" name="Memory source" description="memory">
+				<item id="0" value="RAM"/>
+				<item id="1" value="FRAM"/>
+			</option>
+		</item>
+		
+		<item value="aocs_param_get_all" name="AOCS: Get all flight parameters" description="Requests the value of all flight parameters from the AOCS" >
+			<number position="0" type="char" value="173" description="telecommand group identification" />
+			<number position="1" type="char" value="2" description="telecommand subgroup identification" />
+			<option position="2" type="char" name="Downlink radio to use" description="radio">
+				<item id="0" value="TRXVU"/>
+				<item id="1" value="TXS"/>
+			</option>
+			<number position="3" type="char" value="255" description="all Flight parameters"/>
+			<number position="4" type="char" value="255" description="all Flight parameters"/>
+			<number position="5" type="char" value="255" description="all Flight parameters"/>
+			<number position="6" type="char" value="127" description="all Flight parameters"/>
+			<option position="7" type="char" name="Memory source" description="memory">
+				<item id="0" value="RAM"/>
+				<item id="1" value="FRAM"/>
+			</option>
+		</item>
+		
+		<item value="aocs_str_change_mode" name="AOCS: Star tracker - Change Mode" description="Changes the mode of the star tracker">
+			<number position="0" type="char" value="8" description="telecommand group identification" />
+			<option position="1" type="char" name="Downlink radio to use" description="radio"><item id="0" value="TRXVU"/><item id="1" value="TXS"/></option>
+			<number position="2" type="char" value="2" name="Size of data to send"/>
+			<number position="3" type="char" value="1" name="Address" />
+			<number position="4" type="char" value="2" name="Receive size 0" />
+			<number position="5" type="char" value="0" name="Receive size 1" />
+			<number position="6" type="char" value="97" name="Command ID 0"/>
+			<option position="7"  type="char" name="Mode" default="1" description="Star tracker mode">
+				<item id="0" value="STANDBY"/>
+				<item id="1" value="AAM"/>
+				<item id="2" value="ATM"/>
+				<item id="3" value="ARM"/>
+			</option>
+		</item>
+		
+		<item value="aocs_thr_errors_clear" name="AOCS: Thruster - Clear error log" description="Clears the error log of the thruster" >
+			<number position="0" type="char" value="8" description="telecommand group identification" />
+			<option position="1" type="char" name="Downlink radio to use" description="radio"><item id="0" value="TRXVU"/><item id="1" value="TXS"/></option>
+			<number position="2" type="char" value="1" name="Size of data to send"/>
+			<number position="3" type="char" value="1" name="Address" />
+			<number position="4" type="char" value="2" name="Receive size 0" />
+			<number position="5" type="char" value="0" name="Receive size 1" />
+			<number position="6" type="char" value="86" name="Command ID 0"/>
+		</item>
+
+		<item value="aocs_thr_firing_arm" name="AOCS: Thruster - Arm for firing" description="Arms the thruster and prepares it for a firing command">
+			<number position="0" type="char" value="8" description="telecommand group identification" />
+			<option position="1" type="char" name="Downlink radio to use" description="radio"><item id="0" value="TRXVU"/><item id="1" value="TXS"/></option>
+			<number position="2" type="char" value="9" name="Size of data to send"/>
+			<number position="3" type="char" value="1" name="Address" />
+			<number position="4" type="char" value="2" name="Receive size 0" />
+			<number position="5" type="char" value="0" name="Receive size 1" />
+			<number position="6" type="char" value="83" name="Command ID 0"/>
+			<datablock_variable position="7" type="hex" size="8" name="password"/>
+		</item>
+
+		<item value="aocs_thr_firing_start" name="AOCS: Thruster - Start firing" description="Starts firing the thruster" >
+			<number position="0" type="char" value="8" description="telecommand group identification" />
+			<option position="1" type="char" name="Downlink radio to use" description="radio"><item id="0" value="TRXVU"/><item id="1" value="TXS"/></option>
+			<number position="2" type="char" value="9" name="Size of data to send"/>
+			<number position="3" type="char" value="1" name="Address" />
+			<number position="4" type="char" value="2" name="Receive size 0" />
+			<number position="5" type="char" value="0" name="Receive size 1" />
+			<number position="6" type="char" value="84" name="Command ID 0"/>
+			<datablock_variable position="7" type="hex" size="8" name="password"/>
+		</item>
+
+		<item value="aocs_thr_firing_stop" name="AOCS: Thruster - Stop firing" description="Stops firing the thruster"  >
+			<number position="0" type="char" value="8" description="telecommand group identification" />
+			<option position="1" type="char" name="Downlink radio to use" description="radio"><item id="0" value="TRXVU"/><item id="1" value="TXS"/></option>
+			<number position="2" type="char" value="1" name="Size of data to send"/>
+			<number position="3" type="char" value="1" name="Address" />
+			<number position="4" type="char" value="2" name="Receive size 0" />
+			<number position="5" type="char" value="0" name="Receive size 1" />
+			<number position="6" type="char" value="85" name="Command ID 0"/>
+		</item>
+		
+		<item value="aocs_tles_update" name="AOCS: Update Satellite TLEs" description="Updates the satellite TLEs in AOCS" >
+			<number position="0" type="char" value="3" description="telecommand group identification" />
+			<number position="1" type="char" value="1" description="telecommand subgroup identification" />
+			<number position="2" type="char" value="68" description="flight parameter 68 - ADCS TLEs"/>
+			<number position="3" type="char" value="0" description="flight parameter 68 - ADCS TLEs"/>
+			<number position="4" type="char" value="0" description="flight parameter 68 - ADCS TLEs"/>
+			<number position="5" type="char" value="0" description="flight parameter 68 - ADCS TLEs"/>
+			<number position="6" type="char" value="2" description="write flight parameter to both RAM and FRAM" />
+			<string position="7" type="tle" size="140" name="TLE lines"/>
+		</item>
+		
+		<item value="aocs_version_get" name="AOCS: Get FSW version" description="Requests the AOCS flight software version" >
+			<number position="0" type="char" value="173" description="telecommand group identification"/>
+			<number position="1" type="char" value="22" description="telecommand subgroup identification"/>
+		</item>
+
+	</option>
+</command>
+
