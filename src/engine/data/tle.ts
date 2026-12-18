@@ -105,3 +105,19 @@ export function satelliteFromTle(t: ParsedTle, origin: Satellite['origin'], prov
     color: nextColor(),
   };
 }
+
+/**
+ * Fields that turn an existing satellite into a TLE/SGP4 satellite (used when a user pastes a TLE onto it).
+ * The numerical trajectory restarts from the new source; maneuvers/attitude stay (they are derived from events).
+ */
+export function satellitePatchFromTle(t: ParsedTle, keepName?: string): Pick<Satellite, 'source' | 'origin' | 'provenance' | 'epoch' | 'noradId' | 'name'> {
+  return {
+    source: { kind: 'tle', name: t.name, line1: t.line1, line2: t.line2 },
+    origin: 'USER_TLE',
+    provenance: `User-pasted TLE (NORAD ${t.noradId}), applied ${new Date().toISOString().slice(0, 19)}Z`,
+    epoch: t.epoch,
+    noradId: t.noradId,
+    // a bare 2-line TLE gets the placeholder name "SAT 12345": keep the satellite's own name in that case
+    name: /^SAT \d+$/.test(t.name) && keepName ? keepName.replace(/\s*\(assumed orbit\)/i, '') : t.name,   // the orbit is no longer assumed
+  };
+}

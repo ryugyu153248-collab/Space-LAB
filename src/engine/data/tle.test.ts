@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DEMO_TLE_TEXT } from './demo';
-import { parseTleText, tleChecksum, tleStaleness } from './tle';
+import { parseTleText, satellitePatchFromTle, tleChecksum, tleStaleness } from './tle';
+import { propagateSatellite } from '../orbital/propagate';
+import type { Satellite } from '@/types';
 
 describe('TLE parsing', () => {
   it('parses bundled demo TLEs (valid checksums, epochs)', () => {
@@ -33,5 +35,24 @@ describe('TLE parsing', () => {
     expect(tleStaleness(0, 2 * d).level).toBe('fresh');
     expect(tleStaleness(0, 10 * d).level).toBe('aging');
     expect(tleStaleness(0, 30 * d).level).toBe('stale');
+  });
+});
+
+describe('pasting a TLE onto an existing satellite', () => {
+  it('switches the source to SGP4, keeps the name for 2-line TLEs, and the satellite then propagates from the TLE', () => {
+    const t = parseTleText(DEMO_TLE_TEXT.split('\n').slice(1, 3).join('\n')).tles[0]; // 2-line form → placeholder name
+    const sim: Satellite = { id: 'x', name: 'NAPA-2', source: { kind: 'elements', epoch: 0, elements: { a: 7e6, e: 0, i: 1, raan: 0, argp: 0, nu: 0 } }, origin: 'SIMULATED', provenance: '', epoch: 0, color: '#fff' };
+    const patched = { ...sim, ...satellitePatchFromTle(t, sim.name) };
+    expect(patched.source.kind).toBe('tle');
+    expect(patched.name).toBe('NAPA-2');
+    expect(patched.noradId).toBe('25544');
+    expect(patched.origin).toBe('USER_TLE');
+    expect(patched.epoch).toBe(t.epoch);
+    const st = propagateSatellite(patched, t.epoch + 600_000)!;
+    expect(st.model).toBe('SGP4');
+    expect(Math.hypot(...st.r) / 1000).toBeGreaterThan(6700);      // ISS-like radius
+    expect(satellitePatchFromTle(t, 'NAPA-2 (assumed orbit)').name).toBe('NAPA-2'); // “assumed orbit” no longer true
+    // a named 3-line TLE takes the TLE's name
+    expect(satellitePatchFromTle(parseTleText(DEMO_TLE_TEXT).tles[0], 'NAPA-2').name).toBe('ISS (ZARYA)');
   });
 });

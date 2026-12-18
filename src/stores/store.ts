@@ -3,7 +3,7 @@ import type { ClassicalElements, GroundStation, Satellite } from '@/types';
 import { clock } from '@/engine/simulation/runtime';
 import type { ClockSnapshot } from '@/engine/simulation/SimulationClock';
 import { forgetSatellite } from '@/engine/orbital/propagate';
-import { nextColor, satelliteFromTle, type ParsedTle } from '@/engine/data/tle';
+import { nextColor, satelliteFromTle, satellitePatchFromTle, type ParsedTle } from '@/engine/data/tle';
 import { deriveScenario, newEvent } from '@/engine/events/EventManager';
 import type { EventStatus, EventType, SimEvent } from '@/engine/events/EventTypes';
 import { SCHEMA_VERSION, type CameraView, type ScenarioFile } from '@/engine/data/scenario';
@@ -68,6 +68,7 @@ interface State {
   addTles: (tles: ParsedTle[], source?: { origin: Satellite['origin']; provenance: string }) => void;
   addSimulated: (el: ClassicalElements, name: string, epoch: number) => void;
   removeSatellite: (id: string) => void;
+  replaceTle: (id: string, tle: ParsedTle) => void;
   updateSatellite: (id: string, patch: Partial<Satellite>) => void;
   select: (id: string | null) => void;
   setSecond: (id: string | null) => void;
@@ -148,6 +149,11 @@ export const useStore = create<State>((set, get) => ({
     const sat: Satellite = { id: rid('sim'), name, source: { kind: 'elements', elements, epoch }, origin: 'SIMULATED', provenance: 'Simulated – analytic two-body, user-defined classical elements', epoch, color: nextColor() };
     const base = [...s.baseSatellites, sat];
     return { baseSatellites: base, ...derive(base, s.events), selectedId: sat.id };
+  }),
+  replaceTle: (id, tle) => set((s) => {
+    forgetSatellite(id); // drop cached propagators/trajectories built from the old source
+    const base = s.baseSatellites.map((x) => (x.id === id ? { ...x, ...satellitePatchFromTle(tle, x.name) } : x));
+    return { baseSatellites: base, ...derive(base, s.events) };
   }),
   removeSatellite: (id) => set((s) => {
     forgetSatellite(id);
