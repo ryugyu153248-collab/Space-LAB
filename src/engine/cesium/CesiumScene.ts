@@ -177,6 +177,8 @@ export class CesiumScene {
     cc.inertiaSpin = 0.94; cc.inertiaTranslate = 0.94; cc.inertiaZoom = 0.88; cc.minimumZoomDistance = 2;
     scene.globe.depthTestAgainstTerrain = false;
     scene.postProcessStages.fxaa.enabled = true;
+    scene.msaaSamples = 1; // FXAA is enough; 4× MSAA (Cesium's default) is a large GPU cost
+    for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown'] as const) (ev === 'keydown' ? window : scene.canvas).addEventListener(ev, () => { this.lastInput = performance.now(); }, { passive: true });
     // home view: straight down over Thailand, north up (Thailand + neighbours with borders)
     v.camera.setView({ destination: Cartesian3.fromDegrees(THAI.lon, THAI.lat, THAI.close), orientation: { heading: 0, pitch: -CesiumMath.PI_OVER_TWO, roll: 0 } });
     // the canvas has no size yet at construction → re-frame once layout is known
@@ -245,9 +247,14 @@ export class CesiumScene {
       const w = this.container.clientWidth, h = this.container.clientHeight;
       if (w < 2 || h < 2) { this.hooks.onFrame(this.clock.time); this.raf = requestAnimationFrame(loop); return; } // hidden: keep the UI clock ticking
       if (w !== this.lastW || h !== this.lastH || this.viewer.scene.canvas.width < 2) { this.lastW = w; this.lastH = h; this.viewer.resize(); }
-      const f0 = performance.now();
+      // frame pacing: 30 fps while time runs / the user interacts, ~6 fps when paused and idle (nothing moves) — big CPU/GPU saving
+      const nowT = performance.now();
+      const busy = this.clock.snapshot().playing || nowT - this.lastInput < 2500 || nowT - this.lastModeChange < 3000;
+      const minGap = busy ? 30 : 160;
+      if (nowT - this.lastFrameT < minGap) { this.raf = requestAnimationFrame(loop); return; }
+      const gap = nowT - this.lastFrameT; this.lastFrameT = nowT;
       try { this.frame(); } catch (err) { console.error('frame error', err); }
-      this.adapt(performance.now() - f0, f0);
+      if (busy) this.adapt(gap, nowT);
       this.raf = requestAnimationFrame(loop);
     };
     this.raf = requestAnimationFrame(loop);
@@ -256,6 +263,7 @@ export class CesiumScene {
   /* ---------------- scene sync ---------------- */
 
   setSatellites(list: Satellite[]): void {
+    this.lastModeChange = performance.now();
     const ids = new Set(list.map((s) => s.id));
     for (const [id, s] of this.sats) if (!ids.has(id)) { this.removeSat(s); this.sats.delete(id); }
     for (const sat of list) {
@@ -270,6 +278,7 @@ export class CesiumScene {
   }
 
   setStations(list: GroundStation[]): void {
+    this.lastModeChange = performance.now();
     const ids = new Set(list.map((g) => g.id));
     for (const [id, g] of this.stns) if (!ids.has(id)) {
       this.viewer.entities.remove(g.entity); this.viewer.entities.remove(g.cone); this.stns.delete(id);
@@ -284,6 +293,7 @@ export class CesiumScene {
   }
 
   setLayers(l: Layers): void {
+    this.lastModeChange = performance.now();
     this.layers = l;
     const scene = this.viewer.scene;
     scene.globe.enableLighting = l.lighting;
@@ -331,6 +341,7 @@ export class CesiumScene {
    * 'cinematic': HDR, bloom, per-fragment atmosphere, glowing orbit lines (city lights / clouds follow the layer toggles).
    */
   setLook(look: EarthLook): void {
+    this.lastModeChange = performance.now();
     this.look = look;
     const sc = this.viewer.scene, cin = look === 'cinematic';
     if (this.layers) this.setLayers(this.layers);
@@ -452,6 +463,7 @@ export class CesiumScene {
   }
 
   select(id: string | null): void {
+    this.lastModeChange = performance.now();
     this.selectedId = id;
     for (const [sid, s] of this.sats) if (s.entity.point && !s.light) s.entity.point.pixelSize = (sid === id ? 12 : 8) as never;
   }
@@ -495,6 +507,7 @@ export class CesiumScene {
 
   /** Event visual effects (collision flash, deployment marker) at the inertial location of the event. */
   setEvents(events: SimEvent[], sats: Satellite[]): void {
+    this.lastModeChange = performance.now();
     for (const x of this.effects) this.viewer.entities.remove(x.entity);
     this.effects = [];
     for (const e of events) {
@@ -516,6 +529,7 @@ export class CesiumScene {
   /* ---------------- camera ---------------- */
 
   setCameraMode(mode: CameraMode, ctx: CameraContext): void {
+    this.lastModeChange = performance.now();
     const v = this.viewer;
     this.camMode = mode; this.camCtx = ctx; this.homeLocked = mode === 'thailand';
     v.trackedEntity = undefined;
@@ -683,15 +697,18 @@ export class CesiumScene {
 
   /* ---------------- per frame ---------------- */
 
-  private resBase = 1; private adaptMs = 16; private adaptT = 0; private adaptLvl = 0;
+  private lastInput = 0; private lastFrameT = 0; private lastModeChange = 0;
+  private resBase = 1; private adaptMs = 33; private adaptT = 0; private adaptLvl = 0; private adaptUp = 0;
   /** Adaptive quality: if frames take too long, lower render resolution / terrain detail step by step; restore when there is headroom. */
   private adapt(ms: number, now: number): void {
     if (this.shotResolve) return;
     this.adaptMs = this.adaptMs * 0.92 + ms * 0.08;
-    if (now - this.adaptT < 1500) return;
+    if (now - this.adaptT < 2000) return;
     this.adaptT = now;
     let lvl = this.adaptLvl;
-    if (this.adaptMs > 24 && lvl < 3) lvl++; else if (this.adaptMs < 9 && lvl > 0) lvl--;
+    // `ms` = real time between rendered frames (30 fps cap → ~33 ms when healthy)
+    if (this.adaptMs > 46 && lvl < 3) lvl++; else if (this.adaptMs < 35 && lvl > 0 && now - this.adaptUp > 8000) lvl--;
+    if (lvl > this.adaptLvl) this.adaptUp = now;
     if (lvl === this.adaptLvl) return;
     this.adaptLvl = lvl;
     const v = this.viewer;
