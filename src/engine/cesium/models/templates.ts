@@ -251,6 +251,8 @@ export type ModelStyle = 'realistic' | 'subsystems';
 /** Blob URL (cached) of the GLB for a kind plus its bounding radius in metres. */
 export function modelUrl(kind: ModelKind, style: ModelStyle = 'realistic'): { url: string; radius: number } {
   const st: ModelStyle = hasSubsystemView(kind) ? style : 'realistic';
+  // NAPA-2: exterior geometry exported from the NAPA-2N training model itself (public/models/napa2n.glb, 1 unit = 100 mm)
+  if (kind === 'napa2' && st === 'realistic') return { url: `${import.meta.env.BASE_URL}models/napa2n.glb`, radius: 4 };
   const key = `${kind}|${st}`;
   const hit = cache.get(key);
   if (hit) return hit;
