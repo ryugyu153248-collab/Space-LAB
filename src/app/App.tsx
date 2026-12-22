@@ -16,6 +16,7 @@ import { ScenarioDialog } from '@/components/dialogs/ScenarioDialog';
 import { CaptureDialog } from '@/components/dialogs/CaptureDialog';
 import { EventEditor } from '@/components/dialogs/EventEditor';
 import { useStore, type BottomTab } from '@/stores/store';
+import { INTERNAL } from '@/engine/data/napa2Parts';
 import { formatUtc } from '@/engine/orbital/time';
 import { propagateSatellite } from '@/engine/orbital/propagate';
 import { ecefToGeodetic, eciToEcef } from '@/engine/orbital/frames';
@@ -50,6 +51,10 @@ function PresentationOverlay() {
 export function App() {
   const { panels, togglePanel, sizes, setSize, bottomTab, setBottomTab, presentation, uiHidden, modelView, toast, notify, mapMode, setMapMode } = useStore();
   const bare = uiHidden || presentation || modelView; // canvas-only layouts
+  useEffect(() => {   // deep link from the parts page: /#part=gnss → model view with only that part
+    const m = /part=([a-z0-9]+)/.exec(window.location.hash); if (!m) return;
+    const st = useStore.getState(); st.setModelView(true); st.setModelStyle(INTERNAL.has(m[1]) ? 'inside' : 'realistic'); st.setModelParts([m[1]]);
+  }, []);
   useEffect(() => { if (toast) { const id = setTimeout(() => notify(null), 3500); return () => clearTimeout(id); } }, [toast, notify]);
   useEffect(() => { // Esc leaves model view / presentation
     const f = (e: KeyboardEvent) => {

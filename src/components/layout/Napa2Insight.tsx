@@ -3,12 +3,12 @@ import { modelUrl } from '@/engine/cesium/models/templates';
 import { preloadModel } from '@/engine/cesium/models/preload';
 import { useStore } from '@/stores/store';
 import data from '@/engine/data/napa2nInfo.json';
+import { INTERNAL } from '@/engine/data/napa2Parts';
 
 type Info = [string, string, string, [string, string][]];
 const INFO = data.INFO as unknown as Record<string, Info>;
 const STACKS = data.STACKS as unknown as [string, string[]][];
 const CHAINS = data.CHAINS as unknown as [string, string[], string][];
-const INTERNAL = new Set(['bp', 'bu', 'cu', 'du', 'txs', 'pdhu', 'obc', 'trx', 'igis', 'brk', 'rw', 'adu', 'aoc', 'gnss', 'mtq', 'scg']);
 
 /** NAPA-2N "insight" panel: stacks → parts → description/specs, plus the four function chains. Text and values come from the NAPA-2N 3D training file. */
 export function Napa2Insight() {
@@ -35,7 +35,8 @@ export function Napa2Insight() {
     <div className="absolute right-4 top-14 w-[340px] max-h-[calc(100%-7rem)] overflow-y-auto bg-panel/85 backdrop-blur border border-edge rounded-lg pointer-events-auto text-[11px]">
       <div className="flex items-center gap-1 p-2 sticky top-0 bg-panel/95 border-b border-edge">
         {(['realistic', 'inside', 'subsystems'] as const).map((m) => <button key={m} className={`btn ${modelStyle === m ? 'btn-on' : ''}`} onClick={() => { setModelStyle(m); all(); }}>{m === 'realistic' ? 'Exterior' : m === 'inside' ? 'Inside' : 'Colour code'}</button>)}
-        <button className="btn ml-auto" onClick={() => setOpen(!open)}>{open ? '▾' : '▸'} Insight</button>
+        <a className="btn ml-auto" href="/parts" target="_blank" rel="noopener" title="เปิดหน้าข้อมูลภายในตัวดาวเทียม">📖 ข้อมูล</a>
+        <button className="btn" onClick={() => setOpen(!open)}>{open ? '▾' : '▸'} Insight</button>
       </div>
       {open && modelStyle !== 'subsystems' && (
         <div className="p-2 space-y-2">

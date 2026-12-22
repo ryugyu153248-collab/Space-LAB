@@ -9,6 +9,7 @@ export default defineConfig({
   define: { CESIUM_BASE_URL: JSON.stringify('/cesium') },
   build: {
     chunkSizeWarningLimit: 4000,
+    rollupOptions: { input: { main: path.resolve(import.meta.dirname, 'index.html'), parts: path.resolve(import.meta.dirname, 'parts.html') } },
   },
   test: { environment: 'node', include: ['src/**/*.test.ts'] },
 });
