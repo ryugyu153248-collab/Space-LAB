@@ -76,14 +76,14 @@ describe('LVLH control target → attitude offsets', () => {
     const last = acts[acts.length - 1].effect as { offsets?: { roll: number; pitch: number; yaw: number } };
     expect(last.offsets).toEqual({ roll: -20, pitch: 5, yaw: 10 });
   });
-  it('keeps the target for later and applies it when the AOCS enters that mode', () => {
+  it('shows a target set for another pointing mode right away, and uses the stored one when that mode is entered', () => {
     const plan = [
       entry('aocs_control_target_lvlh_set', 0, { index: 166, 'roll (deg)': 30 }),
       entry('aocs_mode_set', 10, { 'AOCS Power': 1, 'AOCS Mode': 6 }),
     ];
     const acts = scenarioActions(simulateUplink(plan, cat, passes, high, 1)).filter((a) => a.effect.kind === 'attitude');
-    expect(acts).toHaveLength(1);
-    expect((acts[0].effect as { offsets?: { roll: number } }).offsets?.roll).toBe(30);
+    expect(acts).toHaveLength(2);
+    expect(acts.map((a) => (a.effect as { offsets?: { roll: number } }).offsets?.roll)).toEqual([30, 30]);
   });
   it('rotates the body by the offsets relative to the nadir attitude (roll about the flight direction)', () => {
     const c: AttitudeContext = { r: [7e6, 0, 0], v: [0, 7500, 0], sunEci: [1, 0, 0], utcMs: 0 };

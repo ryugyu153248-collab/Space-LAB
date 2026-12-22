@@ -103,10 +103,12 @@ export function applyCommand(def: CommandDef, v: Values, s0: Napa2State): Outcom
       const idx = optId(def, 'index', v) ?? 165;
       const o: Rpy = { roll: numVal(def, 'roll (deg)', v), pitch: numVal(def, 'pitch (deg)', v), yaw: numVal(def, 'yaw (deg)', v) };
       s.lvlhTargets = { ...s0.lvlhTargets, [idx]: o };
-      const active = s.aocsPower && targetIndexForMode(s.aocsMode) === idx;
-      if (!active) return done(`LVLH control target stored (${optLabel(def, 'index', v)}): ${fmtRpy(o)} — used when the AOCS enters the matching mode`);
+      const matching = targetIndexForMode(s.aocsMode) === idx;
+      const pointing = s.aocsPower && targetIndexForMode(s.aocsMode) !== undefined;
+      if (!pointing) return done(`LVLH control target stored (${optLabel(def, 'index', v)}): ${fmtRpy(o)} — used when the AOCS enters a pointing mode (Coarse / Fine / Imaging)`);
+      // the model shows the newly commanded angles right away; if the target belongs to another mode than the active one, say so
       effects.push({ kind: 'attitude', mode: 'nadir', label: `AOCS ${s.aocsMode} · LVLH ${fmtRpy(o)}`, offsets: { ...o } });
-      return done(`LVLH control target stored (${optLabel(def, 'index', v)}): ${fmtRpy(o)} — satellite slews to it (${s.aocsMode})`);
+      return done(`LVLH control target stored (${optLabel(def, 'index', v)}): ${fmtRpy(o)} — satellite slews to it${matching ? '' : ` (shown now as a preview; strictly this target belongs to another mode, the active mode is ${s.aocsMode})`}`);
     }
     case 'aocs_thr_firing_arm':
       if (!s0.thrusterPower) return reject('thruster is not powered (enable it in the AOCS mode command)');
