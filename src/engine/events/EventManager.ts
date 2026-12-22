@@ -75,6 +75,7 @@ export const handlers: Record<EventType, EventHandler> = {
       const s = sat0(e, ctx)!;
       const seg: AttitudeSegment = {
         id: e.id, start: e.start, mode: (e.params.mode as AttitudeSegment['mode']) ?? 'nadir', slewSec: num(e.params.slewSec, 60),
+        offsets: e.params.mode === 'nadir' && (num(e.params.roll, 0) || num(e.params.pitch, 0) || num(e.params.yaw, 0)) ? { roll: num(e.params.roll, 0), pitch: num(e.params.pitch, 0), yaw: num(e.params.yaw, 0) } : undefined,
         target: e.params.mode === 'target' ? { lat: (num(e.params.lat, 0) * Math.PI) / 180, lon: (num(e.params.lon, 0) * Math.PI) / 180, alt: num(e.params.alt, 0) } : undefined,
       };
       ctx.sats.set(s.id, { ...s, attitude: [...(s.attitude ?? []), seg] });

@@ -113,6 +113,8 @@ export interface AttitudeSegment {
   slewSec: number;
   /** target geodetic (rad, m) for mode 'target' */
   target?: { lat: number; lon: number; alt: number };
+  /** LVLH attitude offsets [deg] about the body axes (x = flight direction, y = z × x, z = nadir) — only used by mode 'nadir' */
+  offsets?: { roll: number; pitch: number; yaw: number };
 }
 
 export interface Satellite {

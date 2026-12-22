@@ -28,6 +28,21 @@ export function quatFromBasis(x: Vec3, y: Vec3, z: Vec3): Quat {
   return quatNormalize(q);
 }
 
+/** Hamilton product a ⊗ b (apply b first, then a, when both are body→inertial rotations composed as a·b). */
+export function quatMul(a: Quat, b: Quat): Quat {
+  return [
+    a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+    a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+    a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+    a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+  ];
+}
+const axisQuat = (axis: 0 | 1 | 2, deg: number): Quat => { const h = (deg * Math.PI) / 360, q: Quat = [Math.cos(h), 0, 0, 0]; q[axis + 1] = Math.sin(h); return q; };
+/** Body-fixed roll (about X) → pitch (about Y) → yaw (about Z) rotation, angles in degrees. */
+export function quatFromRPY(roll: number, pitch: number, yaw: number): Quat {
+  return quatNormalize(quatMul(quatMul(axisQuat(0, roll), axisQuat(1, pitch)), axisQuat(2, yaw)));
+}
+
 export const quatNormalize = (q: Quat): Quat => { const n = Math.hypot(...q); return [q[0] / n, q[1] / n, q[2] / n, q[3] / n]; };
 
 /** Rotate vector v by quaternion q (body→ECI): v' = q v q*. */
@@ -71,10 +86,14 @@ export interface AttitudeContext {
 }
 
 /** Commanded (target) attitude of a mode at the given orbital state. Nadir: +Z → Earth centre; Sun: +Z → Sun; Target: +Z → ground point. */
-export function targetQuat(seg: Pick<AttitudeSegment, 'mode' | 'target'>, c: AttitudeContext): Quat {
+export function targetQuat(seg: Pick<AttitudeSegment, 'mode' | 'target'> & Partial<Pick<AttitudeSegment, 'offsets'>>, c: AttitudeContext): Quat {
   const h = cross(c.r, c.v);
   switch (seg.mode) {
-    case 'nadir': return attitudeFromBoresight(scale(c.r, -1), cross(h, c.r)); // X toward velocity side
+    case 'nadir': {
+      const base = attitudeFromBoresight(scale(c.r, -1), cross(h, c.r)); // X toward velocity side (body axes = LVLH axes)
+      const o = seg.offsets;
+      return o && (o.roll || o.pitch || o.yaw) ? quatNormalize(quatMul(base, quatFromRPY(o.roll, o.pitch, o.yaw))) : base; // LVLH roll/pitch/yaw offsets
+    }
     case 'sun': return attitudeFromBoresight(c.sunEci, h);
     case 'target': {
       if (!seg.target) return attitudeFromBoresight(scale(c.r, -1), h);

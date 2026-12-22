@@ -35,7 +35,7 @@ export function applyUplinkToScenario(result: SimResult): number {
     const id = `upl-${i}`;
     if (a.effect.kind === 'attitude') {
       const e = newEvent('attitude', a.t, [sat.id], id); e.name = a.name;
-      e.params = a.effect.mode === 'target' && stn ? { mode: 'target', slewSec: 60, lat: stn.lat * 180 / Math.PI, lon: stn.lon * 180 / Math.PI, alt: stn.alt } : { mode: a.effect.mode === 'target' ? 'nadir' : a.effect.mode, slewSec: 60 };
+      e.params = a.effect.mode === 'target' && stn ? { mode: 'target', slewSec: 60, lat: stn.lat * 180 / Math.PI, lon: stn.lon * 180 / Math.PI, alt: stn.alt } : { mode: a.effect.mode === 'target' ? 'nadir' : a.effect.mode, slewSec: 60, ...(a.effect.offsets ? { roll: a.effect.offsets.roll, pitch: a.effect.offsets.pitch, yaw: a.effect.offsets.yaw } : {}) };
       s.addEvent(e); n++;
     } else if (a.effect.kind === 'thruster-start') {
       const e = newEvent('burn', a.t, [sat.id], id); e.name = a.name;

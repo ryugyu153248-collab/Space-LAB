@@ -9,16 +9,24 @@ export interface Napa2State {
   camera: boolean; imagesTaken: number; led: boolean;
   trxvuTx: boolean; txs: boolean; beacon: boolean; sBeacon: boolean; antsUplink: boolean; antsDownlink: boolean;
   pdhuPower: number; nrRepeat: number; reboots: number;
+  /** LVLH control targets [deg] stored per flight-parameter index (165 coarse pointing, 166 fine control, 167 imaging) */
+  lvlhTargets: Record<number, Rpy>;
 }
+export interface Rpy { roll: number; pitch: number; yaw: number }
+const ZERO: Rpy = { roll: 0, pitch: 0, yaw: 0 };
+/** Which stored control target the AOCS mode follows (index of the flight parameter). */
+export const targetIndexForMode = (mode: string): number | undefined => (/Coarse/.test(mode) ? 165 : /Fine/.test(mode) ? 166 : /Imaging/.test(mode) ? 167 : undefined);
+const fmtRpy = (o: Rpy) => `roll ${o.roll}° · pitch ${o.pitch}° · yaw ${o.yaw}°`;
 export const initialState = (): Napa2State => ({
   safe: false, aocsPower: true, aocsMode: 'Coarse Pointing', reactionWheels: true, magnetorquers: true, starTracker: false, gnss: true,
   thrusterPower: false, thrusterArmed: false, firing: false, camera: false, imagesTaken: 0, led: false,
   trxvuTx: true, txs: false, beacon: true, sBeacon: false, antsUplink: true, antsDownlink: true, pdhuPower: 2, nrRepeat: 5, reboots: 0,
+  lvlhTargets: { 165: { ...ZERO }, 166: { ...ZERO }, 167: { ...ZERO } },
 });
 
 /** Things a command asks the scenario to do (turned into ordinary scenario events). */
 export type SideEffect =
-  | { kind: 'attitude'; mode: 'nadir' | 'sun' | 'target' | 'inertial'; label: string }
+  | { kind: 'attitude'; mode: 'nadir' | 'sun' | 'target' | 'inertial'; label: string; /** LVLH roll/pitch/yaw offsets [deg] for mode 'nadir' */ offsets?: Rpy }
   | { kind: 'thruster-start' } | { kind: 'thruster-stop' };
 
 export interface Outcome { state: Napa2State; log: string; rejected?: string; effects: SideEffect[] }
@@ -32,6 +40,12 @@ const optId = (def: CommandDef, name: string, v: Values): number | undefined => 
   const f = def.fields.find((x) => x.name === name);
   const raw = f ? v[f.key] ?? f.default ?? f.options?.[0]?.id : undefined;
   return raw === undefined ? undefined : Number(raw);
+};
+const numVal = (def: CommandDef, name: string, v: Values): number => {
+  const f = def.fields.find((x) => x.name === name);
+  const raw = f ? v[f.key] ?? f.default : undefined;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : 0;
 };
 const on = (def: CommandDef, name: string, v: Values) => optId(def, name, v) === 1 || optId(def, name, v) === 255;
 
@@ -77,12 +91,23 @@ export function applyCommand(def: CommandDef, v: Values, s0: Napa2State): Outcom
       s.magnetorquers = on(def, 'IMTQ', v); s.reactionWheels = on(def, 'Reaction wheels', v); s.gnss = on(def, 'GNSS', v); s.starTracker = on(def, 'Star tracker', v); s.thrusterPower = on(def, 'Thruster', v);
       if (!s.aocsPower) return done('AOCS powered OFF');
       const m = s.aocsMode;
-      if (/Imaging|Fine|Coarse/.test(m)) effects.push({ kind: 'attitude', mode: 'nadir', label: `AOCS ${m}` });
+      if (/Imaging|Fine|Coarse/.test(m)) {
+        const o = s.lvlhTargets[targetIndexForMode(m) ?? 165] ?? ZERO;
+        effects.push({ kind: 'attitude', mode: 'nadir', label: `AOCS ${m}${o.roll || o.pitch || o.yaw ? ` · LVLH ${fmtRpy(o)}` : ''}`, offsets: { ...o } });
+      }
       else if (/Safe/.test(m)) effects.push({ kind: 'attitude', mode: 'sun', label: 'AOCS Safe (sun-pointing)' });
       else if (/GS Tracking/.test(m)) effects.push({ kind: 'attitude', mode: 'target', label: 'AOCS GS tracking' });
       return done(`AOCS mode → ${m}`);
     }
-    case 'aocs_control_target_lvlh_set': return done(`LVLH control target stored (${optLabel(def, 'index', v)}) — offsets not rendered`);
+    case 'aocs_control_target_lvlh_set': {
+      const idx = optId(def, 'index', v) ?? 165;
+      const o: Rpy = { roll: numVal(def, 'roll (deg)', v), pitch: numVal(def, 'pitch (deg)', v), yaw: numVal(def, 'yaw (deg)', v) };
+      s.lvlhTargets = { ...s0.lvlhTargets, [idx]: o };
+      const active = s.aocsPower && targetIndexForMode(s.aocsMode) === idx;
+      if (!active) return done(`LVLH control target stored (${optLabel(def, 'index', v)}): ${fmtRpy(o)} — used when the AOCS enters the matching mode`);
+      effects.push({ kind: 'attitude', mode: 'nadir', label: `AOCS ${s.aocsMode} · LVLH ${fmtRpy(o)}`, offsets: { ...o } });
+      return done(`LVLH control target stored (${optLabel(def, 'index', v)}): ${fmtRpy(o)} — satellite slews to it (${s.aocsMode})`);
+    }
     case 'aocs_thr_firing_arm':
       if (!s0.thrusterPower) return reject('thruster is not powered (enable it in the AOCS mode command)');
       s.thrusterArmed = true; return done('Thruster ARMED');

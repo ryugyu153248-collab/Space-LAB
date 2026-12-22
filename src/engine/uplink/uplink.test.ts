@@ -4,6 +4,7 @@ import { defaultValues, encodeCommand } from './encode';
 import { valuesFor } from './demo';
 import { scenarioActions, simulateUplink, stateAt, type PlanEntry } from './simulate';
 import type { Pass } from '../analysis/access';
+import { attitudeFromBoresight, quatRotate, targetQuat, type AttitudeContext } from '../orbital/attitude';
 
 const cat = napa2Catalog();
 const pass = (aos: number, min = 8): Pass => ({ aos, los: aos + min * 60_000, duration: min * 60, maxEl: 1, maxElTime: aos + (min * 30_000), aosAz: 0, losAz: 0, minRange: 5e5, clippedStart: false, clippedEnd: false });
@@ -60,5 +61,38 @@ describe('uplink simulation', () => {
     const acts = scenarioActions(simulateUplink(plan, cat, passes, high, 1));
     expect(acts.some((x) => x.effect.kind === 'thruster-start' && x.duration! > 0)).toBe(true);
     expect(acts.some((x) => x.effect.kind === 'attitude')).toBe(true);
+  });
+});
+
+describe('LVLH control target → attitude offsets', () => {
+  const passes = [pass(1_000_000), pass(1_000_000 + 6_000_000)];
+  const high = () => Math.PI / 2;
+  it('turns the stored roll/pitch/yaw into an attitude effect when the matching mode is active', () => {
+    const plan = [
+      entry('aocs_mode_set', 0, { 'AOCS Power': 1, 'AOCS Mode': 5 }),
+      entry('aocs_control_target_lvlh_set', 10, { index: 165, 'roll (deg)': -20, 'pitch (deg)': 5, 'yaw (deg)': 10 }),
+    ];
+    const acts = scenarioActions(simulateUplink(plan, cat, passes, high, 1)).filter((a) => a.effect.kind === 'attitude');
+    const last = acts[acts.length - 1].effect as { offsets?: { roll: number; pitch: number; yaw: number } };
+    expect(last.offsets).toEqual({ roll: -20, pitch: 5, yaw: 10 });
+  });
+  it('keeps the target for later and applies it when the AOCS enters that mode', () => {
+    const plan = [
+      entry('aocs_control_target_lvlh_set', 0, { index: 166, 'roll (deg)': 30 }),
+      entry('aocs_mode_set', 10, { 'AOCS Power': 1, 'AOCS Mode': 6 }),
+    ];
+    const acts = scenarioActions(simulateUplink(plan, cat, passes, high, 1)).filter((a) => a.effect.kind === 'attitude');
+    expect(acts).toHaveLength(1);
+    expect((acts[0].effect as { offsets?: { roll: number } }).offsets?.roll).toBe(30);
+  });
+  it('rotates the body by the offsets relative to the nadir attitude (roll about the flight direction)', () => {
+    const c: AttitudeContext = { r: [7e6, 0, 0], v: [0, 7500, 0], sunEci: [1, 0, 0], utcMs: 0 };
+    const base = targetQuat({ mode: 'nadir' }, c);
+    const rolled = targetQuat({ mode: 'nadir', offsets: { roll: 90, pitch: 0, yaw: 0 } }, c);
+    const zb = quatRotate(base, [0, 0, 1]), zr = quatRotate(rolled, [0, 0, 1]), xr = quatRotate(rolled, [1, 0, 0]), xb = quatRotate(base, [1, 0, 0]);
+    expect(zb[0]).toBeCloseTo(-1, 6);                                   // nadir boresight
+    expect(Math.abs(zr[0] * zb[0] + zr[1] * zb[1] + zr[2] * zb[2])).toBeLessThan(1e-6); // roll 90° tips the boresight 90° away
+    expect(xr).toEqual(xb.map((x) => expect.closeTo(x, 6)) as never);   // roll axis (flight direction) unchanged
+    expect(attitudeFromBoresight([-1, 0, 0], [0, 1, 0])).toBeTruthy();
   });
 });

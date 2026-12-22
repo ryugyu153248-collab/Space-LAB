@@ -72,6 +72,7 @@ export function EventEditor() {
           <div className="grid grid-cols-3 gap-2">
             <Field label="Mode"><select className={inputCls} value={String(draft.params.mode)} onChange={(e) => P('mode', e.target.value)}>{MODES.map((d) => <option key={d}>{d}</option>)}</select></Field>
             <Field label="Slew time [s]"><Num value={pn('slewSec', 60)} onChange={(v) => P('slewSec', v)} /></Field>
+            {draft.params.mode === 'nadir' && <><Field label="LVLH roll [°]"><Num value={pn('roll')} onChange={(v) => P('roll', v)} /></Field><Field label="LVLH pitch [°]"><Num value={pn('pitch')} onChange={(v) => P('pitch', v)} /></Field><Field label="LVLH yaw [°]"><Num value={pn('yaw')} onChange={(v) => P('yaw', v)} /></Field></>}
             {draft.params.mode === 'target' && <><Field label="Target lat [°]"><Num value={pn('lat')} onChange={(v) => P('lat', v)} /></Field><Field label="Target lon [°]"><Num value={pn('lon')} onChange={(v) => P('lon', v)} /></Field></>}
           </div>)}
         {draft.type === 'deployment' && (
