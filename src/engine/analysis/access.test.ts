@@ -115,6 +115,8 @@ describe('NAPA-2 demo scenario', () => {
     expect(spoc.alt).toBe(10); expect(spoc.minElevation / DEG).toBeCloseTo(5, 6);
     // a lower mask can only add contact time
     const sp = computeAccess(f.satellites[0], spoc, f.clock.start, f.clock.end);
+    // the scenario starts inside a SpOC pass, so commands can be sent right away
+    expect(sp.passes.some((p) => p.aos <= f.clock.time && f.clock.time <= p.los)).toBe(true);
     expect(sp.passes.length).toBeGreaterThanOrEqual(r.passes.length);
   });
 });

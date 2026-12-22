@@ -68,5 +68,6 @@ export function buildNapa2Demo(): ScenarioFile {
   };
   const f = emptyScenario('NAPA-2 CubeSat — Bangkok contact demo', [sat], DEMO_T0, 1);
   f.stations = [{ ...bangkokStation('#ef4444') }, spocStation()];   // Bangkok (brief) + SpOC (default operations station)
+  f.clock.time = DEMO_T0 + (43 * 60 + 20) * 1000;   // start inside the first SpOC pass (≈ 45 s before its max elevation) so the uplink console works straight away
   return f;
 }
