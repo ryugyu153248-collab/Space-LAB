@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { modelUrl } from '@/engine/cesium/models/templates';
+import { preloadModel } from '@/engine/cesium/models/preload';
 import { useStore } from '@/stores/store';
 import data from '@/engine/data/napa2nInfo.json';
 
@@ -13,6 +15,15 @@ export function Napa2Insight() {
   const { modelStyle, setModelStyle, modelParts, setModelParts } = useStore();
   const [sel, setSel] = useState<string | null>(null);
   const [open, setOpen] = useState(true);
+  const [load, setLoad] = useState<'ok' | 'loading' | 'error'>('ok');
+  const [retry, setRetry] = useState(0);
+  useEffect(() => { preloadModel(modelUrl('napa2', 'inside').url).catch(() => undefined); preloadModel(modelUrl('napa2', 'realistic').url).catch(() => undefined); }, []);   // both files ready before they are needed
+  useEffect(() => {
+    if (modelStyle === 'subsystems') { setLoad('ok'); return; }
+    let live = true; setLoad('loading');
+    preloadModel(modelUrl('napa2', modelStyle).url, retry > 0).then(() => live && setLoad('ok')).catch(() => live && setLoad('error'));
+    return () => { live = false; };
+  }, [modelStyle, retry]);
   const info = sel ? INFO[sel] : null;
   const choose = (parts: string[], card: string | null) => {
     setSel(card);
@@ -28,6 +39,9 @@ export function Napa2Insight() {
       </div>
       {open && modelStyle !== 'subsystems' && (
         <div className="p-2 space-y-2">
+          {load === 'loading' && <div className="rounded border border-amber-700 bg-amber-900/30 text-amber-200 px-2 py-1">⏳ กำลังโหลดโมเดล{modelStyle === 'inside' ? 'ภายใน (~7 MB)' : 'ภายนอก (~6 MB)'} — ตัวดาวเทียมจะแสดงเมื่อโหลดเสร็จ</div>}
+          {load === 'error' && <div className="rounded border border-red-700 bg-red-900/30 text-red-200 px-2 py-1">⚠ โหลดไฟล์โมเดลไม่สำเร็จ (เช็กอินเทอร์เน็ต) <button className="btn !py-0 ml-1" onClick={() => setRetry(retry + 1)}>ลองใหม่</button></div>}
+          {modelParts && <div className="text-slate-400">แสดงเฉพาะชิ้นส่วนที่เลือก (ขยายให้ใหญ่ขึ้นแล้ว) — ลากเมาส์หมุนดู กด “Show all parts” เพื่อดูทั้งหมด</div>}
           {modelParts && <button className="btn w-full" onClick={all}>Show all parts</button>}
           {info && (
             <div className="border border-accent/50 rounded p-2 bg-black/30">

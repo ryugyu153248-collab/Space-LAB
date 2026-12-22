@@ -405,6 +405,12 @@ export class CesiumScene {
     if (this.parts) for (const n of names) if (!this.parts.includes(n.split('~')[0])) bag.addProperty(n, new NodeTransformationProperty({ scale: new ConstantProperty(new Cartesian3(1e-6, 1e-6, 1e-6)) }));
     for (const s of this.sats.values()) if (s.entity.model && s.kind === 'napa2' && this.modelStyleNow !== 'subsystems') s.entity.model.nodeTransformations = bag as never;
     else if (s.entity.model) s.entity.model.nodeTransformations = undefined as never;
+    // an isolated part is small: draw the whole model larger on screen and hide the satellite marker dot that would sit on top of it
+    const iso = !!this.parts && this.modelStyleNow !== 'subsystems';
+    for (const s of this.sats.values()) if (s.entity.model && s.kind === 'napa2') {
+      s.entity.model.minimumPixelSize = new ConstantProperty(iso ? 420 : 64) as never;
+      if (s.entity.point) s.entity.point.show = new ConstantProperty(!iso) as never;
+    }
   }
 
   /** 'schematic' base texture: built on first use (≈100 ms of pixel work) so the default look starts without that hitch. */
