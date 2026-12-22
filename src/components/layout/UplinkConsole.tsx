@@ -3,7 +3,7 @@ import { useStore } from '@/stores/store';
 import { useUplink } from '@/stores/uplink';
 import { findCommand, inputFields } from '@/engine/uplink/catalog';
 import { defaultValues, encodeCommand, toHex, type Values } from '@/engine/uplink/encode';
-import { sendNow } from '@/engine/uplink/runner';
+import { jumpOverStation, sendNow } from '@/engine/uplink/runner';
 import { stateAt, type Row } from '@/engine/uplink/simulate';
 import { clock, jumpTo } from '@/engine/simulation/runtime';
 import { Chip } from '../common/ui';
@@ -29,12 +29,14 @@ export function UplinkConsole() {
   const def = findCommand(catalog, cmdId) ?? catalog.commands[0];
   const [vals, setVals] = useState<Values>(() => defaultValues(def));
   const [msg, setMsg] = useState<{ row?: Row; error?: string } | null>(null);
+  const [over, setOver] = useState('');
   const groups = useMemo(() => [...new Set(catalog.commands.map((c) => c.group))], [catalog]);
   const enc = useMemo(() => encodeCommand(def, vals), [def, vals]);
   const cur = stateAt(result, t);
   const pick = (id: string) => { setCmdId(id); const d = findCommand(catalog, id); if (d) setVals(defaultValues(d)); setMsg(null); };
   const send = (cmd = def.id, v: Values = vals) => {
     const r = sendNow(cmd, v); setMsg(r);
+    if (r.row?.status === 'executed' && r.row.effects.some((e) => e.kind === 'attitude') && !clock.snapshot().playing) clock.play();   // let the slew play out on screen
     if (cmd === 'simera_take_image' && r.row?.status === 'executed' && r.row.execAt !== undefined) void shoot(r.row.execAt, useUplink.getState().result && stateAt(useUplink.getState().result, r.row.execAt).state.aocsMode !== 'Imaging' ? 'AOCS ไม่ได้อยู่ในโหมด Imaging — ในการจำลองนี้ภาพยังคงถ่ายตรงใต้ดาวเทียม' : undefined);
   };
   const { shots, open: openShot, setOpen: setShot, clear } = useImages();
@@ -44,7 +46,7 @@ export function UplinkConsole() {
   const waiting = row && row.status === 'executed' && row.sentAt !== undefined && row.sentAt > t + 1000;
   const log = (result?.rows ?? []).slice(-6).reverse();
 
-  if (!open) return <button className="btn btn-on absolute left-4 bottom-20 pointer-events-auto" onClick={() => setOpen(true)}>📡 สั่งดาวเทียม</button>;
+  if (!open) return <button className="btn btn-on absolute left-4 bottom-20 pointer-events-auto" onClick={() => { setOpen(true); setOver(jumpOverStation(true).text); }}>📡 สั่งดาวเทียม</button>;
   const lightbox = big && (
     <div className="fixed inset-0 z-50 bg-black/80 grid place-items-center pointer-events-auto" onClick={() => setShot(null)}>
       <div className="bg-panel border border-edge rounded-lg p-3 max-w-[92vw] max-h-[92vh] overflow-auto text-[11px] text-slate-300" onClick={(e) => e.stopPropagation()}>
@@ -67,6 +69,7 @@ export function UplinkConsole() {
         <button className="ml-auto text-slate-400 hover:text-slate-100" onClick={() => setOpen(false)}>✕</button>
       </div>
       <div className="p-2 space-y-2">
+        <div className="flex items-center gap-2"><button className="btn" onClick={() => setOver(jumpOverStation().text)}>📍 ให้ NAPA-2 อยู่เหนือ SpOC</button><span className="text-slate-500 leading-tight">{over}</span></div>
         <div className="flex flex-wrap gap-1">{QUICK.map(([l, c, b]) => <button key={l} className="btn" onClick={() => quick(c, b)}>{l}</button>)}</div>
         <select className="btn w-full" value={def.id} onChange={(e) => pick(e.target.value)}>
           {groups.map((g) => <optgroup key={g} label={g}>{catalog.commands.filter((c) => c.group === g).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</optgroup>)}

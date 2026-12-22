@@ -62,7 +62,7 @@ export function buildIssSample(): ScenarioFile {
 export function buildNapa2Demo(): ScenarioFile {
   const sat: Satellite = {
     id: 'sat-napa2', name: 'NAPA-2 (assumed orbit)',
-    source: { kind: 'elements', epoch: DEMO_T0, elements: { a: R_EARTH + 550e3, e: 0, i: 97.6 * DEG, raan: 40 * DEG, argp: 0, nu: 0 } },
+    source: { kind: 'elements', epoch: DEMO_T0, elements: { a: R_EARTH + 550e3, e: 0, i: 97.6 * DEG, raan: 44 * DEG, argp: 0, nu: 0 } },   // Ω chosen so the first pass of the day (≈ 00:44 UTC) goes almost straight over SpOC (max elevation ≈ 87°)
     origin: 'SIMULATED', provenance: 'Simulated – assumed sun-synchronous orbit (i = 97.6°, h = 550 km), not the real NAPA-2 elements', epoch: DEMO_T0, color: '#60a5fa',
     props: { massKg: 8, propellantKg: 0.4, cd: 2.2, area: 0.06, sensorHalfAngle: 3 * DEG, panelArea: 0.08, panelEfficiency: 0.3, batteryWh: 40, busLoadW: 8, commLoadW: 6 },
   };
